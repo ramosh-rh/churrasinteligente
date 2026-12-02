@@ -1,1699 +1,363 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Fuzileiro Naval — Preparatório de Concurso</title>
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Churrasco Inteligente</title>
 <style>
-  :root {
-    --navy: #0a1628;
-    --navy-mid: #112240;
-    --navy-light: #1d3461;
-    --gold: #c9a227;
-    --gold-light: #e8c44a;
-    --green: #0d7c45;
-    --green-light: #13a55e;
-    --red: #b91c1c;
-    --white: #f0f4f8;
-    --gray: #8898aa;
-    --text: #cbd5e1;
-    --border: rgba(201,162,39,0.2);
-  }
-
-  * { margin:0; padding:0; box-sizing:border-box; }
-
-  body {
-    background: var(--navy);
-    color: var(--text);
-    font-family: 'Barlow', sans-serif;
-    min-height: 100vh;
-    overflow-x: hidden;
-  }
-
-  /* LOGIN SCREEN */
-  #loginScreen {
-    position: fixed;
-    inset: 0;
-    background: linear-gradient(135deg, #050d1a 0%, #0a1628 50%, #071a30 100%);
-    z-index: 9999;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-direction: column;
-  }
-
-  #loginScreen::before {
-    content:'';
-    position: absolute;
-    inset:0;
-    background:
-      repeating-linear-gradient(0deg, transparent, transparent 60px, rgba(201,162,39,0.02) 60px, rgba(201,162,39,0.02) 61px),
-      repeating-linear-gradient(90deg, transparent, transparent 60px, rgba(201,162,39,0.02) 60px, rgba(201,162,39,0.02) 61px);
-    pointer-events:none;
-  }
-
-  .login-box {
-    position: relative;
-    z-index:1;
-    background: rgba(17,34,64,0.95);
-    border: 1px solid rgba(201,162,39,0.3);
-    border-top: 3px solid var(--gold);
-    border-radius: 12px;
-    padding: 48px 40px;
-    width: 100%;
-    max-width: 400px;
-    text-align: center;
-    box-shadow: 0 24px 80px rgba(0,0,0,0.6);
-    animation: fadeIn 0.4s ease;
-  }
-
-  .login-emblem {
-    width: 72px; height: 72px;
-    background: linear-gradient(135deg, var(--gold), var(--gold-light));
-    clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
-    display: flex; align-items: center; justify-content: center;
-    margin: 0 auto 20px;
-    font-family: 'Bebas Neue', sans-serif;
-    font-size: 26px;
-    color: var(--navy);
-  }
-
-  .login-box h2 {
-    font-family: 'Bebas Neue', sans-serif;
-    font-size: 28px;
-    letter-spacing: 3px;
-    color: var(--gold);
-    margin-bottom: 4px;
-  }
-
-  .login-box p {
-    font-size: 12px;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    color: var(--gray);
-    margin-bottom: 32px;
-  }
-
-  .login-input-wrap {
-    position: relative;
-    margin-bottom: 16px;
-  }
-
-  .login-input {
-    width: 100%;
-    background: rgba(10,22,40,0.8);
-    border: 1px solid rgba(201,162,39,0.25);
-    border-radius: 6px;
-    padding: 14px 48px 14px 16px;
-    color: var(--white);
-    font-family: 'Barlow', sans-serif;
-    font-size: 15px;
-    letter-spacing: 2px;
-    outline: none;
-    transition: border-color 0.2s;
-  }
-
-  .login-input:focus { border-color: var(--gold); }
-  .login-input::placeholder { color: var(--gray); letter-spacing: 1px; font-size: 13px; }
-
-  .toggle-pw {
-    position: absolute;
-    right: 14px; top: 50%;
-    transform: translateY(-50%);
-    background: none;
-    border: none;
-    cursor: pointer;
-    font-size: 18px;
-    color: var(--gray);
-    transition: color 0.2s;
-  }
-
-  .toggle-pw:hover { color: var(--gold); }
-
-  .login-btn {
-    width: 100%;
-    background: var(--gold);
-    color: var(--navy);
-    border: none;
-    border-radius: 6px;
-    padding: 14px;
-    font-family: 'Bebas Neue', sans-serif;
-    font-size: 18px;
-    letter-spacing: 3px;
-    cursor: pointer;
-    margin-top: 8px;
-    transition: all 0.15s;
-  }
-
-  .login-btn:hover { background: var(--gold-light); transform: translateY(-1px); }
-  .login-btn:active { transform: translateY(0); }
-
-  .login-error {
-    background: rgba(185,28,28,0.15);
-    border: 1px solid rgba(185,28,28,0.4);
-    border-radius: 5px;
-    padding: 10px 14px;
-    font-size: 13px;
-    color: #fca5a5;
-    margin-top: 12px;
-    display: none;
-    animation: shake 0.4s ease;
-  }
-
-  .login-hint {
-    margin-top: 20px;
-    font-size: 11px;
-    color: rgba(136,152,170,0.5);
-    letter-spacing: 1px;
-  }
-
-  @keyframes shake {
-    0%,100%{transform:translateX(0)}
-    20%{transform:translateX(-8px)}
-    40%{transform:translateX(8px)}
-    60%{transform:translateX(-5px)}
-    80%{transform:translateX(5px)}
-  }
-
-  #appContent { display: none; }
-
-  /* BACKGROUND TEXTURE */
-  body::before {
-    content:'';
-    position: fixed;
-    inset:0;
-    background:
-      repeating-linear-gradient(0deg, transparent, transparent 60px, rgba(201,162,39,0.02) 60px, rgba(201,162,39,0.02) 61px),
-      repeating-linear-gradient(90deg, transparent, transparent 60px, rgba(201,162,39,0.02) 60px, rgba(201,162,39,0.02) 61px);
-    pointer-events:none;
-    z-index:0;
-  }
-
-  /* HEADER */
-  header {
-    background: linear-gradient(135deg, #050d1a 0%, var(--navy-mid) 50%, #071a30 100%);
-    border-bottom: 2px solid var(--gold);
-    padding: 0;
-    position: sticky;
-    top:0;
-    z-index:100;
-    box-shadow: 0 4px 40px rgba(0,0,0,0.6);
-  }
-
-  .header-inner {
-    max-width: 1200px;
-    margin: 0 auto;
-    display: flex;
-    align-items: center;
-    gap: 20px;
-    padding: 12px 24px;
-  }
-
-  .logo-emblem {
-    width: 52px; height: 52px;
-    background: linear-gradient(135deg, var(--gold), var(--gold-light));
-    clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
-    display: flex; align-items: center; justify-content: center;
-    flex-shrink:0;
-    font-family: 'Bebas Neue', sans-serif;
-    font-size: 18px;
-    color: var(--navy);
-    font-weight: 900;
-  }
-
-  .header-title {
-    flex:1;
-  }
-
-  .header-title h1 {
-    font-family: 'Bebas Neue', sans-serif;
-    font-size: 26px;
-    letter-spacing: 3px;
-    color: var(--gold);
-    line-height:1;
-  }
-
-  .header-title p {
-    font-family: 'Barlow Condensed', sans-serif;
-    font-size: 11px;
-    letter-spacing: 4px;
-    color: var(--gray);
-    text-transform: uppercase;
-    margin-top: 2px;
-  }
-
-  .progress-bar-wrap {
-    display: flex; flex-direction: column; align-items: flex-end; gap:4px;
-  }
-
-  .xp-label {
-    font-family: 'Barlow Condensed', sans-serif;
-    font-size: 11px;
-    letter-spacing: 2px;
-    color: var(--gold);
-  }
-
-  .progress-bar {
-    width: 160px; height: 8px;
-    background: rgba(255,255,255,0.08);
-    border-radius: 4px;
-    overflow: hidden;
-    border: 1px solid rgba(201,162,39,0.2);
-  }
-
-  .progress-fill {
-    height: 100%;
-    background: linear-gradient(90deg, var(--gold), var(--gold-light));
-    border-radius: 4px;
-    transition: width 0.6s ease;
-  }
-
-  /* NAV */
-  nav {
-    background: var(--navy-mid);
-    border-bottom: 1px solid var(--border);
-    position: sticky;
-    top: 78px;
-    z-index:99;
-  }
-
-  .nav-inner {
-    max-width: 1200px;
-    margin: 0 auto;
-    display: flex;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-
-  .nav-inner::-webkit-scrollbar { display:none; }
-
-  .nav-btn {
-    font-family: 'Barlow Condensed', sans-serif;
-    font-size: 13px;
-    letter-spacing: 2px;
-    font-weight: 600;
-    text-transform: uppercase;
-    color: var(--gray);
-    background: none;
-    border: none;
-    padding: 14px 22px;
-    cursor: pointer;
-    white-space: nowrap;
-    position: relative;
-    transition: color 0.2s;
-  }
-
-  .nav-btn::after {
-    content:'';
-    position: absolute;
-    bottom:0; left:0; right:0;
-    height: 2px;
-    background: var(--gold);
-    transform: scaleX(0);
-    transition: transform 0.2s;
-  }
-
-  .nav-btn:hover { color: var(--white); }
-  .nav-btn.active { color: var(--gold); }
-  .nav-btn.active::after { transform: scaleX(1); }
-
-  /* MAIN */
-  main {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 32px 24px;
-    position: relative;
-    z-index:1;
-  }
-
-  /* SECTIONS */
-  .section { display:none; }
-  .section.active { display:block; animation: fadeIn 0.3s ease; }
-
-  @keyframes fadeIn { from { opacity:0; transform: translateY(10px); } to { opacity:1; transform: translateY(0); } }
-
-  /* DASHBOARD */
-  .welcome-banner {
-    background: linear-gradient(135deg, var(--navy-light) 0%, #0d2a4a 100%);
-    border: 1px solid var(--border);
-    border-left: 4px solid var(--gold);
-    border-radius: 8px;
-    padding: 28px 32px;
-    margin-bottom: 28px;
-    position: relative;
-    overflow: hidden;
-  }
-
-  .welcome-banner::before {
-    content: '⚓';
-    position: absolute;
-    right: 24px; top: 50%;
-    transform: translateY(-50%);
-    font-size: 80px;
-    opacity: 0.06;
-  }
-
-  .welcome-banner h2 {
-    font-family: 'Bebas Neue', sans-serif;
-    font-size: 32px;
-    letter-spacing: 2px;
-    color: var(--gold);
-  }
-
-  .welcome-banner p {
-    color: var(--text);
-    margin-top: 6px;
-    font-size: 15px;
-    max-width: 600px;
-  }
-
-  .stats-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-    gap: 16px;
-    margin-bottom: 32px;
-  }
-
-  .stat-card {
-    background: var(--navy-mid);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 20px;
-    text-align: center;
-    transition: transform 0.2s, border-color 0.2s;
-  }
-
-  .stat-card:hover { transform: translateY(-2px); border-color: var(--gold); }
-
-  .stat-number {
-    font-family: 'Bebas Neue', sans-serif;
-    font-size: 42px;
-    color: var(--gold);
-    line-height:1;
-  }
-
-  .stat-label {
-    font-family: 'Barlow Condensed', sans-serif;
-    font-size: 11px;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    color: var(--gray);
-    margin-top: 4px;
-  }
-
-  .modules-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: 20px;
-  }
-
-  .module-card {
-    background: var(--navy-mid);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 24px;
-    cursor: pointer;
-    transition: all 0.2s;
-    position: relative;
-    overflow: hidden;
-  }
-
-  .module-card::before {
-    content:'';
-    position: absolute;
-    top:0; left:0; right:0;
-    height: 3px;
-    background: var(--gold);
-    transform: scaleX(0);
-    transition: transform 0.2s;
-  }
-
-  .module-card:hover { transform: translateY(-3px); box-shadow: 0 12px 40px rgba(0,0,0,0.4); }
-  .module-card:hover::before { transform: scaleX(1); }
-
-  .module-icon { font-size: 32px; margin-bottom: 12px; }
-
-  .module-title {
-    font-family: 'Barlow Condensed', sans-serif;
-    font-size: 18px;
-    font-weight: 700;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    color: var(--white);
-    margin-bottom: 6px;
-  }
-
-  .module-desc {
-    font-size: 13px;
-    color: var(--gray);
-    line-height: 1.5;
-  }
-
-  .module-progress {
-    margin-top: 14px;
-    display: flex; align-items: center; gap: 10px;
-  }
-
-  .module-progress .bar {
-    flex:1; height: 4px;
-    background: rgba(255,255,255,0.08);
-    border-radius: 2px;
-    overflow: hidden;
-  }
-
-  .module-progress .fill {
-    height: 100%;
-    background: var(--gold);
-    border-radius: 2px;
-  }
-
-  .module-progress span {
-    font-size: 11px;
-    color: var(--gold);
-    font-family: 'Barlow Condensed', sans-serif;
-    letter-spacing: 1px;
-    min-width: 30px;
-    text-align: right;
-  }
-
-  /* TEORIA */
-  .theory-layout {
-    display: grid;
-    grid-template-columns: 260px 1fr;
-    gap: 24px;
-  }
-
-  @media(max-width: 768px) {
-    .theory-layout { grid-template-columns: 1fr; }
-  }
-
-  .sidebar {
-    background: var(--navy-mid);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 16px;
-    height: fit-content;
-    position: sticky;
-    top: 140px;
-  }
-
-  .sidebar-title {
-    font-family: 'Barlow Condensed', sans-serif;
-    font-size: 11px;
-    letter-spacing: 3px;
-    text-transform: uppercase;
-    color: var(--gold);
-    margin-bottom: 12px;
-    padding-bottom: 8px;
-    border-bottom: 1px solid var(--border);
-  }
-
-  .topic-list { list-style: none; }
-
-  .topic-item {
-    padding: 8px 10px;
-    border-radius: 5px;
-    cursor: pointer;
-    font-size: 13px;
-    color: var(--gray);
-    transition: all 0.15s;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .topic-item:hover { background: rgba(201,162,39,0.08); color: var(--white); }
-  .topic-item.active { background: rgba(201,162,39,0.15); color: var(--gold); }
-  .topic-item .dot { width:6px; height:6px; border-radius:50%; background: var(--gray); flex-shrink:0; }
-  .topic-item.done .dot { background: var(--green-light); }
-  .topic-item.active .dot { background: var(--gold); }
-
-  .content-panel {
-    background: var(--navy-mid);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 32px;
-  }
-
-  .content-panel h2 {
-    font-family: 'Bebas Neue', sans-serif;
-    font-size: 30px;
-    letter-spacing: 2px;
-    color: var(--gold);
-    margin-bottom: 6px;
-  }
-
-  .content-panel .subtitle {
-    font-size: 13px;
-    color: var(--gray);
-    letter-spacing: 1px;
-    margin-bottom: 24px;
-    padding-bottom: 16px;
-    border-bottom: 1px solid var(--border);
-  }
-
-  .theory-text h3 {
-    font-family: 'Barlow Condensed', sans-serif;
-    font-size: 16px;
-    font-weight: 700;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    color: var(--gold-light);
-    margin: 24px 0 10px;
-  }
-
-  .theory-text p {
-    font-size: 15px;
-    line-height: 1.7;
-    color: var(--text);
-    margin-bottom: 12px;
-  }
-
-  .theory-text ul {
-    margin: 10px 0 16px 20px;
-    color: var(--text);
-    font-size: 15px;
-    line-height: 1.7;
-  }
-
-  .formula-box {
-    background: rgba(201,162,39,0.06);
-    border: 1px solid rgba(201,162,39,0.3);
-    border-left: 3px solid var(--gold);
-    border-radius: 6px;
-    padding: 16px 20px;
-    margin: 16px 0;
-    font-family: 'Barlow Condensed', sans-serif;
-    font-size: 16px;
-    letter-spacing: 1px;
-    color: var(--gold-light);
-  }
-
-  .tip-box {
-    background: rgba(13,124,69,0.1);
-    border: 1px solid rgba(13,124,69,0.3);
-    border-left: 3px solid var(--green-light);
-    border-radius: 6px;
-    padding: 14px 18px;
-    margin: 16px 0;
-    font-size: 14px;
-    color: #86efac;
-  }
-
-  .tip-box strong { color: var(--green-light); }
-
-  .nav-theory {
-    display: flex;
-    justify-content: space-between;
-    margin-top: 32px;
-    padding-top: 20px;
-    border-top: 1px solid var(--border);
-  }
-
-  /* EXERCÍCIOS */
-  .question-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 28px;
-  }
-
-  .question-meta {
-    display: flex;
-    gap: 12px;
-    align-items: center;
-  }
-
-  .badge {
-    font-family: 'Barlow Condensed', sans-serif;
-    font-size: 11px;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    padding: 4px 10px;
-    border-radius: 3px;
-    font-weight: 600;
-  }
-
-  .badge-math { background: rgba(59,130,246,0.15); color: #93c5fd; border: 1px solid rgba(59,130,246,0.3); }
-  .badge-port { background: rgba(139,92,246,0.15); color: #c4b5fd; border: 1px solid rgba(139,92,246,0.3); }
-  .badge-easy { background: rgba(13,124,69,0.15); color: #86efac; border: 1px solid rgba(13,124,69,0.3); }
-  .badge-med { background: rgba(201,162,39,0.15); color: var(--gold-light); border: 1px solid rgba(201,162,39,0.3); }
-  .badge-hard { background: rgba(185,28,28,0.15); color: #fca5a5; border: 1px solid rgba(185,28,28,0.3); }
-
-  .question-counter {
-    font-family: 'Bebas Neue', sans-serif;
-    font-size: 22px;
-    color: var(--gold);
-    letter-spacing: 2px;
-  }
-
-  .question-box {
-    background: var(--navy);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 28px;
-    margin-bottom: 24px;
-  }
-
-  .question-text {
-    font-size: 16px;
-    line-height: 1.7;
-    color: var(--white);
-    margin-bottom: 24px;
-  }
-
-  .options-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
-
-  .option-btn {
-    background: rgba(255,255,255,0.03);
-    border: 1px solid rgba(255,255,255,0.1);
-    border-radius: 6px;
-    padding: 14px 18px;
-    text-align: left;
-    cursor: pointer;
-    color: var(--text);
-    font-size: 15px;
-    font-family: 'Barlow', sans-serif;
-    transition: all 0.15s;
-    display: flex;
-    align-items: flex-start;
-    gap: 12px;
-  }
-
-  .option-btn:hover { background: rgba(201,162,39,0.1); border-color: rgba(201,162,39,0.3); }
-  .option-btn.selected { background: rgba(201,162,39,0.2); border-color: var(--gold); color: var(--white); }
-  .option-btn.correct { background: rgba(13,124,69,0.2); border-color: var(--green-light); color: #86efac; }
-  .option-btn.wrong { background: rgba(185,28,28,0.2); border-color: #fca5a5; color: #fca5a5; }
-
-  .option-letter {
-    font-family: 'Bebas Neue', sans-serif;
-    color: var(--gold);
-    font-size: 18px;
-  }
-
-  .feedback-box {
-    background: rgba(255,255,255,0.03);
-    border: 1px solid rgba(255,255,255,0.1);
-    border-radius: 6px;
-    padding: 18px;
-    margin-top: 20px;
-    display: none;
-    animation: fadeIn 0.3s;
-  }
-
-  .feedback-title {
-    font-family: 'Barlow Condensed', sans-serif;
-    font-size: 14px;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    font-weight: 700;
-    margin-bottom: 8px;
-  }
-
-  .feedback-title.correct { color: #86efac; }
-  .feedback-title.wrong { color: #fca5a5; }
-  .feedback-text { font-size: 14px; line-height: 1.6; color: var(--gray); }
-
-  .action-btns {
-    display: flex; justify-content: flex-end; gap: 12px;
-  }
-
-  .btn {
-    font-family: 'Bebas Neue', sans-serif;
-    font-size: 16px;
-    letter-spacing: 2px;
-    padding: 10px 24px;
-    border-radius: 4px;
-    cursor: pointer;
-    border: none;
-    transition: all 0.2s;
-  }
-
-  .btn-outline { background: transparent; border: 1px solid var(--gold); color: var(--gold); }
-  .btn-outline:hover { background: rgba(201,162,39,0.1); }
-  .btn-solid { background: var(--gold); color: var(--navy); }
-  .btn-solid:hover { background: var(--gold-light); }
-
-  /* SIMULADO MENU */
-  .sim-menu {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: 20px;
-    margin-bottom: 40px;
-  }
-
-  .sim-card {
-    background: linear-gradient(135deg, var(--navy-mid) 0%, #152c50 100%);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 24px;
-    text-align: center;
-    cursor: pointer;
-    transition: transform 0.2s;
-  }
-
-  .sim-card:hover { transform: translateY(-3px); border-color: var(--gold); }
-  .sim-card h3 { font-family: 'Bebas Neue', sans-serif; font-size: 24px; color: var(--gold); letter-spacing: 2px; margin-bottom: 12px; }
-  .sim-card p { font-size: 13px; color: var(--gray); margin-bottom: 20px; }
-
-  .sim-info { display: flex; justify-content: center; gap: 24px; margin-bottom: 20px; }
-  .sim-info div { text-align: center; }
-  .sim-info .val { font-family: 'Bebas Neue', sans-serif; font-size: 20px; color: var(--gold); line-height:1; }
-  .sim-info .lbl { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--gray); }
-
-  /* TIMER */
-  .timer-bar {
-    background: var(--navy-mid);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 14px 20px;
-    margin-bottom: 20px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-
-  .timer-display {
-    font-family: 'Bebas Neue', sans-serif;
-    font-size: 28px;
-    color: var(--gold);
-    letter-spacing: 2px;
-  }
-
-  .sim-grid {
-    display: grid;
-    grid-template-columns: 200px 1fr;
-    gap: 24px;
-  }
-
-  .sim-nav {
-    background: var(--navy-mid);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 16px;
-    height: fit-content;
-  }
-
-  .sim-nav-grid {
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: 6px;
-  }
-
-  .sim-nav-btn {
-    aspect-ratio: 1;
-    background: rgba(255,255,255,0.05);
-    border: 1px solid rgba(255,255,255,0.1);
-    border-radius: 4px;
-    color: var(--gray);
-    font-family: 'Bebas Neue', sans-serif;
-    font-size: 14px;
-    cursor: pointer;
-  }
-
-  .sim-nav-btn.answered { background: rgba(201,162,39,0.2); color: var(--gold); border-color: var(--gold); }
-  .sim-nav-btn.active { background: var(--gold); color: var(--navy); border-color: var(--gold); }
-
-  /* PROGRESSO */
-  .prog-card {
-    background: var(--navy-mid);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 24px;
-    margin-bottom: 24px;
-  }
-
-  .prog-title {
-    font-family: 'Bebas Neue', sans-serif;
-    font-size: 24px;
-    color: var(--white);
-    letter-spacing: 1px;
-    margin-bottom: 16px;
-    border-bottom: 1px solid rgba(255,255,255,0.1);
-    padding-bottom: 10px;
-  }
-
-  .prog-item { margin-bottom: 16px; }
-  .prog-item:last-child { margin-bottom: 0; }
-  .prog-item-head { display: flex; justify-content: space-between; font-size: 13px; color: var(--white); margin-bottom: 8px; }
-  .prog-bar-wrap { height: 6px; background: rgba(255,255,255,0.06); border-radius: 3px; overflow:hidden; margin-bottom: 6px; }
-  .prog-bar-fill { height:100%; border-radius:3px; background: linear-gradient(90deg, var(--gold), var(--gold-light)); }
-  .prog-pct { font-size: 12px; color: var(--gold); font-family: 'Barlow Condensed', sans-serif; }
-
-  .history-table { width: 100%; border-collapse: collapse; }
-  .history-table th {
-    font-family: 'Barlow Condensed', sans-serif;
-    font-size: 11px;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    color: var(--gray);
-    text-align: left;
-    padding: 12px;
-    border-bottom: 1px solid var(--border);
-  }
-  .history-table td {
-    padding: 14px 12px;
-    border-bottom: 1px solid rgba(255,255,255,0.05);
-    font-size: 14px;
-    color: var(--text);
-  }
-  .history-table tr:last-child td { border-bottom: none; }
-
-</style>
-</head>
-<body>
-
-<div id="loginScreen">
-  <div class="login-box">
-    <div class="login-emblem">FN</div>
-    <h2>ACESSO RESTRITO</h2>
-    <p>Portal do Candidato</p>
-    <div class="login-input-wrap">
-      <input type="password" id="pwInput" class="login-input" placeholder="Digite a senha de acesso" onkeypress="if(event.key === 'Enter') checkLogin()">
-      <button class="toggle-pw" onclick="togglePw()">👁</button>
-    </div>
-    <button class="login-btn" onclick="checkLogin()">ENTRAR</button>
-    <div class="login-error" id="loginError">Senha incorreta. Acesso negado.</div>
-    <div class="login-hint">Ambiente exclusivo de treinamento.</div>
-  </div>
-</div>
-
-<div id="appContent">
-  <header>
-    <div class="header-inner">
-      <div class="logo-emblem">FN</div>
-      <div class="header-title">
-        <h1>MISSÃO FUZILEIRO 2027</h1>
-        <p>Candidato: Renan Almeida</p>
-      </div>
-      <div class="progress-bar-wrap">
-        <span class="xp-label">XP: <span id="xpDisplay">0</span></span>
-        <div class="progress-bar"><div class="progress-fill" id="xpBar" style="width:0%"></div></div>
-      </div>
-    </div>
-  </header>
-
-  <nav>
-    <div class="nav-inner">
-      <button class="nav-btn active" onclick="showSection('dashboard', this)">Visão Geral</button>
-      <button class="nav-btn" onclick="showSection('teoria', this)">Apostila Digital</button>
-      <button class="nav-btn" onclick="showSection('exercicios', this)">Treinamento</button>
-      <button class="nav-btn" onclick="showSection('simulado', this)">Simulados</button>
-      <button class="nav-btn" onclick="showSection('progresso', this)">Meu Desempenho</button>
-    </div>
-  </nav>
-
-  <main>
-    <!-- DASHBOARD -->
-    <div id="dashboard" class="section active">
-      <div class="welcome-banner">
-        <h2>AD SUMUS, RENAN!</h2>
-        <p>Este é o seu centro de comando. Siga o cronograma, mantenha a disciplina nos estudos e garanta sua vaga. O suor poupa o sangue.</p>
-      </div>
-
-      <div class="stats-grid">
-        <div class="stat-card">
-          <div class="stat-number" id="dashTotalQ">0</div>
-          <div class="stat-label">Questões Resolvidas</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-number" id="dashHitRate">0%</div>
-          <div class="stat-label">Taxa de Acerto</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-number" id="dashSims">0</div>
-          <div class="stat-label">Simulados Feitos</div>
-        </div>
-      </div>
-
-      <h3 style="color:var(--gold); font-family:'Bebas Neue',sans-serif; font-size:24px; letter-spacing:1px; margin-bottom:16px;">Módulos de Estudo</h3>
-      <div class="modules-grid">
-        <div class="module-card" onclick="showSection('teoria',document.querySelectorAll('.nav-btn')[1]); setTopic('mat','basica')">
-          <div class="module-icon">🔢</div>
-          <div class="module-title">Matemática</div>
-          <div class="module-desc">Aritmética, álgebra, geometria, porcentagem, razão e proporção, equações e muito mais.</div>
-          <div class="module-progress">
-            <div class="bar"><div class="fill" id="pMat" style="width:0%"></div></div>
-            <span id="pMatLbl">0%</span>
-          </div>
-        </div>
-        <div class="module-card" onclick="showSection('teoria',document.querySelectorAll('.nav-btn')[1]); setTopic('port','ortografia')">
-          <div class="module-icon">📖</div>
-          <div class="module-title">Língua Portuguesa</div>
-          <div class="module-desc">Gramática, interpretação de texto, sintaxe, crase, concordância e redação oficial.</div>
-          <div class="module-progress">
-            <div class="bar"><div class="fill" id="pPort" style="width:0%"></div></div>
-            <span id="pPortLbl">0%</span>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- TEORIA -->
-    <div id="teoria" class="section">
-      <div class="theory-layout">
-        <div class="sidebar">
-          <div class="sidebar-title">Matemática</div>
-          <ul class="topic-list" id="listMat"></ul>
-          <div class="sidebar-title" style="margin-top:20px;">Português</div>
-          <ul class="topic-list" id="listPort"></ul>
-        </div>
-        <div class="content-panel">
-          <h2 id="theoryTitle">Selecione um tópico</h2>
-          <div class="subtitle" id="theorySubtitle">Módulo de Estudo</div>
-          <div class="theory-text" id="theoryContent">
-            <p style="color:var(--gray)">Utilize o menu lateral para navegar pelo edital completo.</p>
-          </div>
-          <div class="nav-theory">
-            <button class="btn btn-outline" onclick="markTopicDone()">✔ MARCAR COMO LIDO</button>
-            <button class="btn btn-solid" onclick="startPracticeFromTheory()">PRATICAR ASSUNTO</button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- EXERCÍCIOS -->
-    <div id="exercicios" class="section">
-      <div id="practiceConfig">
-        <h2 style="font-family:'Bebas Neue'; font-size:28px; color:var(--gold); margin-bottom:20px;">Treinamento Focado</h2>
-        <div class="sim-menu">
-          <div class="sim-card" onclick="startPractice('mat')">
-            <h3>Matemática</h3>
-            <p>Bateria de questões apenas de cálculos e raciocínio lógico.</p>
-            <button class="btn btn-outline">INICIAR</button>
-          </div>
-          <div class="sim-card" onclick="startPractice('port')">
-            <h3>Português</h3>
-            <p>Bateria focada em gramática e interpretação.</p>
-            <button class="btn btn-outline">INICIAR</button>
-          </div>
-          <div class="sim-card" onclick="startPractice('all')">
-            <h3>Mix Completo</h3>
-            <p>Questões aleatórias de ambas as matérias.</p>
-            <button class="btn btn-solid">INICIAR</button>
-          </div>
-        </div>
-      </div>
-
-      <div id="practiceArea" style="display:none;">
-        <div class="question-header">
-          <div class="question-meta">
-            <span class="badge badge-math" id="qBadgeSubj">MATEMÁTICA</span>
-            <span class="badge badge-med" id="qBadgeDiff">MÉDIO</span>
-          </div>
-          <div class="question-counter" id="qCounter">Questão 1/10</div>
-        </div>
-
-        <div class="question-box">
-          <div class="question-text" id="qText">Carregando...</div>
-          <ul class="options-list" id="qOptions"></ul>
-        </div>
-
-        <div class="feedback-box" id="qFeedback">
-          <div class="feedback-title" id="qFbTitle">CORRETO!</div>
-          <div class="feedback-text" id="qFbText">Explicação aqui.</div>
-        </div>
-
-        <div class="action-btns" style="margin-top:24px;">
-          <button class="btn btn-outline" onclick="quitPractice()">ENCERRAR</button>
-          <button class="btn btn-solid" id="btnNext" onclick="nextQuestion()" style="display:none;">PRÓXIMA</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- SIMULADO -->
-    <div id="simulado" class="section">
-      <div id="simConfig">
-        <h2 style="font-family:'Bebas Neue'; font-size:28px; color:var(--gold); margin-bottom:20px;">Simulados Oficiais</h2>
-        <div class="sim-menu">
-          <div class="sim-card" onclick="startSim(25, 90)">
-            <h3>Simulado Rápido (Meia Prova)</h3>
-            <p>25 questões variadas. Ideal para treinos diários rápidos.</p>
-            <div class="sim-info">
-              <div><div class="val">25</div><div class="lbl">Questões</div></div>
-              <div><div class="val">90</div><div class="lbl">Minutos</div></div>
-            </div>
-            <button class="btn btn-outline">INICIAR</button>
-          </div>
-          <div class="sim-card" onclick="startSim(50, 180)">
-            <h3>Simulado Real (Prova Completa)</h3>
-            <p>50 questões. 3 horas. Formato exato do dia do concurso.</p>
-            <div class="sim-info">
-              <div><div class="val">50</div><div class="lbl">Questões</div></div>
-              <div><div class="val">180</div><div class="lbl">Minutos</div></div>
-            </div>
-            <button class="btn btn-solid">INICIAR</button>
-          </div>
-        </div>
-      </div>
-
-      <div id="simArea" style="display:none;">
-        <div class="timer-bar">
-          <div style="font-family:'Barlow Condensed'; font-size:14px; letter-spacing:2px; color:var(--gray); text-transform:uppercase;">Tempo Restante</div>
-          <div class="timer-display" id="simTimer">03:00:00</div>
-          <button class="btn btn-outline" onclick="finishSim()">ENTREGAR PROVA</button>
-        </div>
-
-        <div class="sim-grid">
-          <div class="sim-nav">
-            <div style="font-family:'Barlow Condensed'; font-size:12px; letter-spacing:2px; color:var(--gold); margin-bottom:12px;">GABARITO</div>
-            <div class="sim-nav-grid" id="simNavGrid"></div>
-          </div>
-          <div>
-            <div class="question-header">
-              <div class="question-meta"><span class="badge" id="simBadge">MATEMÁTICA</span></div>
-              <div class="question-counter" id="simCounter">Questão 1</div>
-            </div>
-            <div class="question-box">
-              <div class="question-text" id="simText">Carregando...</div>
-              <ul class="options-list" id="simOptions"></ul>
-            </div>
-            <div class="action-btns">
-              <button class="btn btn-outline" onclick="prevSimQ()">ANTERIOR</button>
-              <button class="btn btn-solid" onclick="nextSimQ()">PRÓXIMA</button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div id="simResult" style="display:none;">
-        <div class="welcome-banner" style="text-align:center;">
-          <h2 id="resTitle">SIMULADO CONCLUÍDO</h2>
-          <p id="resSub">Avaliando desempenho...</p>
-        </div>
-        <div class="stats-grid" style="justify-content:center;">
-          <div class="stat-card">
-            <div class="stat-number" id="resScore">0/50</div>
-            <div class="stat-label">Acertos</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-number" id="resPct" style="color:#86efac;">0%</div>
-            <div class="stat-label">Aproveitamento</div>
-          </div>
-        </div>
-        <div style="text-align:center; margin-top:30px;">
-          <button class="btn btn-solid" onclick="showSection('dashboard', document.querySelectorAll('.nav-btn')[0])">VOLTAR AO INÍCIO</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- PROGRESSO -->
-    <div id="progresso" class="section">
-      <div class="prog-card">
-        <h2 class="prog-title">Leitura do Edital</h2>
-        <div class="prog-item">
-          <div class="prog-item-head"><span>Matemática</span><span class="prog-pct" id="prMatTxt">0%</span></div>
-          <div class="prog-bar-wrap"><div class="prog-bar-fill" id="prMatBar" style="width:0%"></div></div>
-        </div>
-        <div class="prog-item">
-          <div class="prog-item-head"><span>Língua Portuguesa</span><span class="prog-pct" id="prPortTxt">0%</span></div>
-          <div class="prog-bar-wrap"><div class="prog-bar-fill" id="prPortBar" style="width:0%"></div></div>
-        </div>
-      </div>
-
-      <div class="prog-card">
-        <h2 class="prog-title">Histórico de Simulados</h2>
-        <table class="history-table">
-          <thead>
-            <tr>
-              <th>Data</th>
-              <th>Tipo</th>
-              <th>Acertos</th>
-              <th>Nota</th>
-              <th>Situação</th>
-            </tr>
-          </thead>
-          <tbody id="historyTableBody">
-            <tr><td colspan="5" style="text-align:center; color:var(--gray);">Nenhum simulado realizado ainda.</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </main>
-</div>
-
+:root{--o:#f26a1b;--r:#c0261c;--k:#1d1511;--bg:#fbf3ea;--c:#fff;--b:#ead8c8;--g:#2f8a4b;--m:#7a6a5f}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.4 "Trebuchet MS",Verdana,sans-serif;background:var(--bg);color:var(--k);padding-bottom:84px}
+header{background:var(--k);color:#fff;padding:12px 14px;position:sticky;top:0;z-index:5;display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-bottom:4px solid var(--o)}
+header h1{font:900 20px Georgia,serif;margin:0;flex:1;min-width:150px}header h1 small{display:block;font:12px sans-serif;color:#e8c9b0}
+main{max-width:980px;margin:auto;padding:14px}
+.card{background:var(--c);border:1px solid var(--b);border-radius:14px;padding:14px;margin-bottom:14px}
+.card h2{margin:0 0 10px;font:800 18px Georgia,serif}
+.btn{border:0;border-radius:12px;padding:13px 18px;font:700 16px inherit;font-family:inherit;background:var(--o);color:#fff;cursor:pointer;min-height:48px}
+.btn.r{background:var(--r)}.btn.k{background:var(--k)}.btn.l{background:#fff;color:var(--k);border:2px solid var(--b)}.btn.s{padding:6px 10px;min-height:34px;font-size:14px}
+.btn.big{width:100%;font-size:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+label{display:block;font-size:14px;color:var(--m);font-weight:700}
+input,select{width:100%;padding:11px;border:2px solid var(--b);border-radius:10px;font:inherit;background:#fff;color:var(--k);margin-top:3px}
+input[type=checkbox]{width:22px;height:22px;margin:0}
+.chk{display:flex;gap:8px;align-items:center;color:var(--k);font-weight:400;padding:8px 0}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--b);display:flex;z-index:6}
+nav button{flex:1;border:0;background:none;padding:9px 2px;font:600 11px inherit;font-family:inherit;color:var(--m);cursor:pointer}
+nav button b{display:block;font-size:20px;font-weight:400}nav button.on{color:var(--r);box-shadow:inset 0 3px var(--r)}
+.it{display:grid;grid-template-columns:1fr auto;gap:8px 12px;padding:10px 0;border-top:1px solid var(--b);align-items:center}
+.it .in{display:grid;grid-template-columns:1fr 1fr;gap:6px}.it .in input{margin:0;padding:8px}
+.qt{display:flex;align-items:center;gap:4px}.qt input{width:72px;text-align:center;padding:8px;margin:0}.qt button{width:38px;height:38px;border-radius:50%;border:2px solid var(--o);background:#fff;font-size:20px;font-weight:700;color:var(--o)}
+.pr{grid-column:1/-1;display:flex;gap:8px;align-items:center;justify-content:space-between;font-size:14px;color:var(--m);flex-wrap:wrap}
+.pr input{width:90px;padding:6px;margin:0}
+.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:20px;padding:2px 9px}
+.tag.e{background:#eee5dc;color:var(--m)}.tag.o{background:#dff3e4;color:var(--g)}.tag.p{background:#ffe3d1;color:var(--r)}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kpi div{background:var(--bg);border-radius:12px;padding:12px}.kpi b{display:block;font-size:20px}.kpi span{font-size:13px;color:var(--m)}
+.kpi .hot{background:var(--k);color:#fff}.kpi .hot span{color:#e8c9b0}
+.bar{height:12px;background:var(--b);border-radius:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--g)}.bar.x i{background:var(--r)}
+.seg{display:flex;gap:6px;margin:8px 0}.seg button{flex:1}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:1}
+.m{color:var(--m);font-size:14px}a{color:var(--r)}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:96px;background:var(--k);color:#fff;padding:12px 18px;border-radius:12px;z-index:9;display:none;max-width:90%}
+#print{display:none}
+@media print{body{background:#fff;padding:0}#app,#toast{display:none}#print{display:block;font:13px Arial,sans-serif;color:#000}
+#print h1{color:#c0261c;margin:0}#print table{width:100%;border-collapse:collapse;margin:10px 0}#print td,#print th{border-bottom:1px solid #ccc;padding:5px;text-align:left;vertical-align:top}#print th{background:#f4e6da}
+#print .t{text-align:right}}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{border:2px solid var(--b);background:#fff;border-radius:24px;padding:9px 14px;font:600 15px inherit;font-family:inherit;color:var(--k);cursor:pointer;text-align:left;min-height:46px}.chip small{display:block;font-weight:400;font-size:12px;color:var(--m)}.chip.on{background:var(--o);border-color:var(--o);color:#fff}.chip.on small{color:#fff}.tip{margin:0;padding:8px 0;border-top:1px solid var(--b);font-size:15px}.tip:first-of-type{border:0}details{margin-top:10px}.seg small{font-weight:400;font-size:12px}
+</style></head><body>
+<div id="app"></div><div id="print"></div><div id="toast"></div>
 <script>
-// ===================== DADOS =====================
-const TOPICS = {
-  mat: [
-    { id:'basica', label:'Números Naturais e Inteiros' },
-    { id:'fracoes', label:'Frações e Decimais' },
-    { id:'proporcao', label:'Razão e Proporção' },
-    { id:'regra3', label:'Regra de Três' },
-    { id:'porcentagem', label:'Porcentagem' },
-    { id:'equacoes', label:'Equações 1º e 2º Grau' },
-    { id:'geometria', label:'Geometria Plana e Espacial' }
-  ],
-  port: [
-    { id:'ortografia', label:'Ortografia e Acentuação' },
-    { id:'morfologia', label:'Morfologia' },
-    { id:'sintaxe', label:'Sintaxe e Concordância' },
-    { id:'crase', label:'Regência e Crase' },
-    { id:'pontuacao', label:'Pontuação' },
-    { id:'coesao', label:'Coesão e Coerência' },
-    { id:'redacao', label:'Redação Oficial' },
-  ]
-};
+const MEAT={bov:['Bovinos',.42],fra:['Frango',.22],sui:['Suínos',.14],lin:['Linguiças',.16],mio:['Miúdos',.06]};
+const MEATPP={eco:.45,med:.6,full:.8};
+const CUTS=[['picanha','bov','Picanha',89,'🥩','A mais macia, mas a mais cara'],['maminha','bov','Maminha',52,'🥩','Ótimo custo-benefício'],['coracaoalc','bov','Coração de alcatra',58,'🥩',''],['miolo','bov','Miolo de alcatra',56,'🥩',''],['alcatra','bov','Alcatra completa',50,'🥩',''],['contrafile','bov','Contrafilé',52,'🥩',''],['cordao','bov','Cordão de filé',60,'🥩','Fino, assa rápido'],['bananinha','bov','Bananinha',46,'🥩','Econômica'],['aranha','bov','Aranha',48,'🥩',''],['fraldinha','bov','Fraldinha',46,'🥩',''],['costela','bov','Costela bovina',34,'🍖','Leva 4 h ou mais no fogo baixo'],['cupim','bov','Cupim',40,'🥩','Leva 3 h ou mais'],['file','bov','Filé mignon',78,'🥩',''],
+['asa','fra','Asa de frango',19,'🍗',''],['drumete','fra','Drumete',20,'🍗',''],['tulipa','fra','Tulipa',23,'🍗',''],['coxa','fra','Coxa e sobrecoxa',14,'🍗',''],['espfra','fra','Espetinho de frango',28,'🍢',''],
+['carre','sui','Carré suíno',30,'🐖',''],['costelinha','sui','Costelinha suína',32,'🍖','Leva cerca de 3 h'],['pernil','sui','Pernil / bisteca',24,'🐖',''],['panceta','sui','Panceta',33,'🥓',''],
+['lsui','lin','Linguiça suína (toscana)',24,'🌭',''],['lfra','lin','Linguiça de frango',22,'🌭',''],['lcalab','lin','Linguiça calabresa',26,'🌭',''],
+['figado','mio','Fígado',16,'🍢',''],['coracao','mio','Coração (bovino/frango)',34,'🍢',''],['moela','mio','Moela',18,'🍢','']];
+const SIDES=[['arroz','Arroz','🍚',.12,[['i_arroz',.35],['i_oleo',.02],['i_alho',.01],['i_cebola',.05],['i_sal',.01]],'kg',0],
+['vinagrete','Vinagrete','🍅',.06,[['i_tomate',.5],['i_cebola',.25],['i_pimentao',.15],['i_vinagre',.04],['i_azeite',.04],['i_cheiro',.05]],'kg',0],
+['maionese','Maionese','🥗',.05,[['i_maio',1]],'kg',0],
+['macarronese','Macarronese','🍝',.08,[['i_macarrao',.35],['i_maio',.3],['i_cenoura',.15],['i_milho',1],['i_cebola',.05]],'kg',0],
+['farofa','Farofa','🥣',.05,[['i_farinha',.6],['i_bacon',.15],['i_cebola',.1],['i_ovo',5],['i_manteiga',.05]],'kg',0],
+['salada','Salada verde','🥬',.08,[['i_alface',.4],['i_tomate',.3],['i_cenoura',.15],['i_pepino',.15]],'kg',0],
+['paoalho','Pão de alho','🥖',.9,[],'un',2.8],['molhos','Molhos e temperos','🌶️',.06,[],'un',12]];
+const ING={i_arroz:['Arroz cru','kg',6.5],i_oleo:['Óleo de soja','L',8],i_alho:['Alho','kg',30],i_cebola:['Cebola','kg',6],i_sal:['Sal','kg',4],i_tomate:['Tomate','kg',8],i_pimentao:['Pimentão','kg',12],i_vinagre:['Vinagre','L',6],i_azeite:['Azeite','L',40],i_cheiro:['Cheiro-verde','kg',20],i_maio:['Maionese (pote)','kg',17],i_macarrao:['Macarrão','kg',8],i_cenoura:['Cenoura','kg',5],i_milho:['Milho verde (lata)','un',4.5],i_farinha:['Farinha de mandioca','kg',9],i_bacon:['Bacon','kg',38],i_ovo:['Ovos','un',.9],i_manteiga:['Manteiga','kg',40],i_alface:['Alface','kg',12],i_pepino:['Pepino','kg',7]};
+const CAT={carne:['🥩','Carnes','#c0261c'],guar:['🍚','Guarnições','#f26a1b'],ingr:['🧑‍🍳','Ingredientes dos pratos','#d69e2e'],beb:['🥤','Bebidas','#2b6cb0'],outros:['🧾','Outros','#7a6a5f']};
+const CATALOG={},ICON={},SIDEBY={};
+CUTS.forEach(c=>CATALOG[c[0]]={id:c[0],cat:'carne',name:c[2],unit:'kg',price:c[3],ic:c[4],g:c[1],tip:c[5],f:'m'});
+[['refri','Refrigerantes','L',.7,5.5,'🥤','d'],['agua','Água','L',.4,2.5,'💧','d'],['suco','Sucos','L',.3,8,'🧃','d'],['gelo','Gelo','kg',.5,3,'🧊','d'],['cerveja','Cerveja','L',.9,8,'🍺','da']].forEach(b=>CATALOG[b[0]]={id:b[0],cat:'beb',name:b[1],unit:b[2],pa:b[3],price:b[4],ic:b[5],f:b[6]});
+[['carvao','Carvão','kg',.12,7,'🔥',''],['sal','Sal grosso','kg',.012,5,'🧂',''],['queijo','Queijo coalho','kg',.03,52,'🧀','v'],['copos','Copos descartáveis','un',3,.25,'🥤',''],['pratos','Pratos descartáveis','un',2,.4,'🍽️',''],['melancia','Melancia','kg',.2,6,'🍉','S'],['abacaxi','Abacaxi na brasa','un',.04,9,'🍍','S'],['pudim','Pudim','un',.08,35,'🍮','S'],['pave','Pavê / mousse','un',.07,28,'🍰','S'],['sorvete','Sorvete (pote 2 L)','un',.08,24,'🍨','S'],['paofr','Pão francês','un',1.2,.8,'🥖','P'],['mandioca','Mandioca frita','kg',.08,9,'🍟','P'],['provol','Provolone na brasa','kg',.03,60,'🧀','P'],['salame','Frios e azeitonas','kg',.03,45,'🫒','P'],['amend','Amendoim e petiscos secos','kg',.02,28,'🥜','P'],['limao','Limão','kg',.02,7,'🍋','']].forEach(b=>CATALOG[b[0]]={id:b[0],cat:b[0]=='queijo'?'guar':'outros',name:b[1],unit:b[2],pa:b[3],price:b[4],ic:b[5],f:b[6]});
+SIDES.forEach(s=>{CATALOG[s[0]]={id:s[0],cat:'guar',name:s[1],ic:s[2],pa:s[3],unit:s[5],price:s[4].length?0:s[6],f:''};SIDEBY[s[0]]=s});
+Object.values(CATALOG).forEach(c=>ICON[c.id]=c.ic);
+const DEF=['picanha','maminha','contrafile','asa','drumete','lsui','lfra','coracao','carre','arroz','vinagrete','maionese','macarronese','farofa','salada','paoalho','molhos','refri','agua','suco','gelo','carvao','sal','copos','pratos'];
+const BRANDS=['Marca líder','Marca econômica','Peça inteira a vácuo','Resfriado (bandeja)','Congelado','Açougue (fatiado)'];
+const CHAINS=['Assaí Atacadista','Atacadão','Carrefour','Extra','Pão de Açúcar','Guanabara','Prezunic','Supermarket','Mundial','Açougue / mercado local','Outro'];
+const UFS='AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO'.split(' ');
+function rd(q,u){return u=='kg'?Math.max(.1,Math.ceil(q*10)/10):u=='L'?Math.max(.25,Math.ceil(q*4)/4):Math.max(1,Math.ceil(q))}
+const MODES={eco:'Econômico',med:'Intermediário',full:'Completo'};
+const TABS=[['evento','🎯','Evento'],['cardapio','🍖','Cardápio'],['lista','🛒','Lista'],['precos','💰','Preços'],['resumo','📊','Resumo'],['compras','✅','Compras'],['eventos','📁','Eventos']];
+const $=id=>document.getElementById(id);
+const fm=n=>(n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const fq=(q,u)=>q.toLocaleString('pt-BR',{maximumFractionDigits:2})+' '+u;
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const today=()=>new Date().toISOString().slice(0,10);
+const now=()=>new Date().toLocaleString('pt-BR');
+const sum=r=>r.reduce((t,x)=>t+x.sub,0);
+function toast(t){const x=$('toast');x.textContent=t;x.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>x.style.display='none',3500)}
 
-const THEORY = {
-  basica: {
-    title: 'Números Naturais e Inteiros',
-    subtitle: 'Fundamentos da Aritmética | Matemática',
-    content: `
-      <h3>Conjuntos Numéricos</h3>
-      <p>Os números naturais (N) são {0, 1, 2, 3...}. Os inteiros (Z) incluem os negativos {...-2, -1, 0, 1, 2...}.</p>
-      <h3>Regra de Sinais</h3>
-      <ul>
-        <li>Multiplicação/Divisão: Sinais iguais = Positivo (+) | Sinais diferentes = Negativo (-)</li>
-        <li>Soma/Subtração: Sinais iguais (soma e repete o sinal) | Sinais diferentes (subtrai e dá o sinal do maior)</li>
-      </ul>
-      <div class="tip-box"><strong>💡 Dica:</strong> Cuidado com o zero! Ele não é nem positivo nem negativo.</div>
-    `
-  },
-  fracoes: {
-    title: 'Frações e Decimais',
-    subtitle: 'Aritmética | Matemática',
-    content: `
-      <h3>Operações Básicas</h3>
-      <ul>
-        <li><strong>Soma/Subtração:</strong> Só pode somar se os denominadores (baixo) forem iguais. Se forem diferentes, tem que tirar o MMC.</li>
-        <li><strong>Multiplicação:</strong> De cima com de cima, de baixo com de baixo (numerador x numerador, denominador x denominador).</li>
-        <li><strong>Divisão:</strong> Repete a primeira fração e multiplica pelo inverso da segunda.</li>
-      </ul>
-      <div class="formula-box">O "DE" na matemática vira MULTIPLICAÇÃO. Ex: 1/4 DE 100 = 1/4 x 100 = 25.</div>
-    `
-  },
-  geometria: {
-    title: 'Geometria Plana e Espacial',
-    subtitle: 'Matemática',
-    content: `
-      <h3>Áreas Planas</h3>
-      <ul>
-        <li><strong>Quadrado:</strong> Lado × Lado (L²)</li>
-        <li><strong>Retângulo:</strong> Base × Altura (b × h)</li>
-        <li><strong>Triângulo:</strong> (Base × Altura) / 2</li>
-        <li><strong>Círculo:</strong> π × r²</li>
-      </ul>
-      <h3>Cubo</h3>
-      <div class="formula-box">Volume = a³ &nbsp;&nbsp;|&nbsp;&nbsp; Área total = 6a² &nbsp;&nbsp;|&nbsp;&nbsp; Diagonal = a√3</div>
-      <h3>Paralelepípedo (Caixa)</h3>
-      <div class="formula-box">Volume = c × l × h &nbsp;&nbsp;|&nbsp;&nbsp; Área total = 2(cl + ch + lh)</div>
-      <h3>Cilindro</h3>
-      <div class="formula-box">Volume = π × r² × h &nbsp;&nbsp;|&nbsp;&nbsp; Área total = 2πr(r + h)</div>
-    `
-  },
-  ortografia: {
-    title: 'Ortografia e Acentuação',
-    subtitle: 'Regras Oficiais | Português',
-    content: `
-      <h3>Regras de Acentuação</h3>
-      <ul>
-        <li><strong>Oxítonas:</strong> Acentuam-se as terminadas em A, E, O, EM, ENS. Ex: <em>café, armazém, cipó</em>.</li>
-        <li><strong>Paroxítonas:</strong> Acentuam-se as que NÃO terminam em A, E, O, EM, ENS. Ex: <em>fácil, táxi, tórax</em>. Mas ATENÇÃO: acentuam-se as terminadas em ditongo. Ex: <em>história, água, série</em>.</li>
-        <li><strong>Proparoxítonas:</strong> TODAS são acentuadas: <em>médico, lâmpada, público</em></li>
-      </ul>
-      <div class="tip-box"><strong>💡 Dica:</strong> Paroxítonas são a maioria no português. Se termina em vogal simples sem acento, geralmente é paroxítona tônica normal (casa, vela, bolo).</div>
-    `
-  },
-  morfologia: {
-    title: 'Morfologia',
-    subtitle: 'Classes de Palavras | Português',
-    content: `
-      <h3>As 10 Classes Gramaticais</h3>
-      <ul>
-        <li><strong>Substantivo:</strong> nomeia seres (pessoa, lugar, coisa).</li>
-        <li><strong>Adjetivo:</strong> dá qualidade ao substantivo.</li>
-        <li><strong>Verbo:</strong> indica ação, estado ou fenômeno.</li>
-        <li><strong>Advérbio:</strong> modifica verbo, adjetivo ou advérbio (ideia de tempo, lugar, modo). É INVARIÁVEL (não vai pro plural).</li>
-        <li><strong>Pronome:</strong> substitui ou acompanha o nome.</li>
-      </ul>
-    `
-  },
-  sintaxe: {
-    title: 'Sintaxe e Concordância',
-    subtitle: 'Gramática | Português',
-    content: `
-      <h3>Concordância Verbal</h3>
-      <p>O verbo DEVE concordar com o núcleo do sujeito em número e pessoa.</p>
-      <ul>
-        <li><strong>Verbo HAVER (existir/tempo):</strong> Impessoal, fica SEMPRE no singular. Ex: <em>Havia muitos soldados. Faz dez anos.</em></li>
-        <li><strong>Fui EU que/quem:</strong> Com "que", o verbo concorda com "eu". Ex: <em>"Fui eu que falei."</em></li>
-      </ul>
-      <h3>Concordância Nominal</h3>
-      <p>Artigos, adjetivos, pronomes e numerais concordam em gênero e número com o substantivo.</p>
-      <div class="formula-box">
-        "Os soldados valentes" ✓ &nbsp;&nbsp; "As missões difíceis" ✓<br>
-        "Os soldado valente" ✗
-      </div>
-      <div class="tip-box"><strong>💡 Dica:</strong> Adjetivo posposto a substantivos de gêneros diferentes → fica no masculino plural. Ex: Arma e capacete <strong>novos</strong>.</div>
-    `
-  },
-  coesao: {
-    title: 'Coesão e Coerência',
-    subtitle: 'Textualidade | Português',
-    content: `
-      <h3>Coesão Textual</h3>
-      <p>São os mecanismos que ligam as palavras e frases (pronomes, conjunções). É a costura do texto.</p>
-      <h3>Coerência Textual</h3>
-      <p>É o sentido, a lógica do texto. Um texto coerente não tem contradições e faz sentido para o leitor.</p>
-      <div class="tip-box"><strong>⚠️ Cuidado na Interpretação:</strong> Responda apenas o que está NO TEXTO. Não extrapole com seus conhecimentos prévios. A Marinha quer saber a ideia do autor, não a sua.</div>
-    `
-  }
-};
+/* ---------- estado ---------- */
+let S={evs:[],cur:null,tab:'evento'};
+try{const s=JSON.parse(localStorage.getItem('churrasco_v2'));if(s&&s.evs&&s.evs.length)S=s}catch(x){}
+function persist(){try{localStorage.setItem('churrasco_v2',JSON.stringify(S))}catch(x){}}
+const cur=()=>S.evs.find(e=>e.id==S.cur)||S.evs[0];
+function mk(b){return{id:b[0],cat:b[1],name:b[2],unit:b[3],pa:b[4],price:b[5],f:b[6],qty:0,brand:'',man:false}}
+function newEv(o){const e=Object.assign({id:Date.now()+Math.random().toString(36).slice(2,5),name:'Meu churrasco',ad:28,kids:7,veg:0,city:'',bairro:'',type:'churrasco',h:5,mode:'med',nopork:false,beer:false,budget:0,plan:'eco',offers:[],hist:[],chk:{},items:BASE.filter(b=>b[0]!='cerveja').map(mk),created:Date.now()},o||{});calc(e);return e}
+function prefs(e){
+ BASE.forEach(b=>{const has=e.items.some(i=>i.id==b[0]);
+  if((b[0]=='suina'&&e.nopork)||(b[0]=='cerveja'&&!e.beer))e.items=e.items.filter(i=>i.id!=b[0]);
+  else if((b[0]=='suina'||b[0]=='cerveja')&&!has)e.items.push(mk(b))})}
+function calc(e){
+ const A=e.ad,K=e.kids,V=Math.min(e.veg,A),m={eco:.8,med:1,full:1.25}[e.mode],tf={churrasco:[1,1],confra:[.85,1],festa:[.6,1.2]}[e.type];
+ const hf=1+(e.h-5)*.07,hd=1+(e.h-5)*.1;
+ e.items.forEach(it=>{if(it.man||!it.pa)return;const f=it.f||'';
+  const eq=f.includes('a')?A:f.includes('d')?A+K*.6:f.includes('m')?A-V+K*.5:f.includes('v')?A+K*.5+V*2:A+K*.5;
+  const q=it.pa*eq*m*(f.includes('m')?tf[0]*hf:f.includes('d')?tf[1]*hd:hf);
+  it.qty=it.unit=='kg'?Math.max(.1,Math.ceil(q*10)/10):it.unit=='L'?Math.ceil(q*2)/2:Math.ceil(q)})}
+if(!S.evs.length){const e=newEv();S.evs=[e];S.cur=e.id}
 
-const QUESTIONS = [
-  // MATEMÁTICA
-  { id:1, subj:'mat', diff:'facil', text:'Um Batalhão possui 500 fuzileiros. Sabendo que 15% deles estão em missão no exterior, quantos fuzileiros PERMANECERAM na base?', opts:['A) 75 fuzileiros','B) 425 fuzileiros','C) 400 fuzileiros','D) 385 fuzileiros'], answer:1, explain:'10% de 500 é 50. Logo, 5% é 25. Então, 15% = 75 (viajaram). Ficaram: 500 - 75 = 425 fuzileiros.' },
-  { id:2, subj:'mat', diff:'medio', text:'Se 12 fuzileiros constroem uma trincheira em 5 dias, em quantos dias 4 fuzileiros construiriam a mesma trincheira?', opts:['A) 15 dias','B) 1,6 dias','C) 10 dias','D) 20 dias'], answer:0, explain:'Regra de três INVERSA. Menos homens = mais tempo. 12x5 = 60. 60 / 4 = 15 dias.' },
-  { id:3, subj:'mat', diff:'facil', text:'Qual o valor de X na equação: 3x + 15 = x + 35?', opts:['A) 5','B) 10','C) 15','D) 20'], answer:1, explain:'3x - x = 35 - 15 -> 2x = 20 -> x = 10.' },
-  { id:4, subj:'mat', diff:'medio', text:'Um pelotão consumiu 1/4 da água no primeiro dia e 1/3 no segundo dia. Que fração da água ainda RESTA?', opts:['A) 7/12','B) 2/7','C) 5/12','D) 1/12'], answer:2, explain:'Soma do consumo: 1/4 + 1/3 (MMC 12) = 3/12 + 4/12 = 7/12. Se gastou 7 de 12, restam 5/12.' },
-  { id:5, subj:'mat', diff:'facil', text:'Um campo retangular possui 30 metros de comprimento e 20 metros de largura. Qual é o perímetro total?', opts:['A) 50 metros','B) 100 metros','C) 600 metros','D) 120 metros'], answer:1, explain:'Perímetro é a soma de TODOS os lados. 30 + 30 + 20 + 20 = 100 metros. (600 seria a área).' },
-  { id:6, subj:'mat', diff:'medio', text:'Um heliponto circular tem raio de 10m. Qual a área? (Use Pi = 3,14)', opts:['A) 31,4 m²','B) 62,8 m²','C) 314 m²','D) 100 m²'], answer:2, explain:'Área do círculo = Pi × R². 3,14 × (10)² = 3,14 × 100 = 314 m².' },
-  { id:7, subj:'mat', diff:'medio', text:'Uma caixa de água tem 2m de comprimento, 3m de largura e 1m de altura. Qual a capacidade em litros? (1m³ = 1000L)', opts:['A) 600 Litros','B) 6.000 Litros','C) 60.000 Litros','D) 5.000 Litros'], answer:1, explain:'Volume = 2 × 3 × 1 = 6m³. Multiplicando por 1000 = 6.000 Litros.' },
-  { id:8, subj:'mat', diff:'facil', text:'Um militar fez empréstimo de R$ 1.000 a juros simples de 5% ao mês. Qual o valor dos JUROS após 2 meses?', opts:['A) R$ 100,00','B) R$ 50,00','C) R$ 1.100,00','D) R$ 150,00'], answer:0, explain:'5% de 1000 é 50/mês. Em dois meses, 50 × 2 = R$ 100,00 de juros.' },
-  { id:9, subj:'mat', diff:'medio', text:'Qual é o resultado da expressão: √144 + 3³ ?', opts:['A) 21','B) 39','C) 27','D) 15'], answer:1, explain:'Raiz de 144 = 12. O cubo de 3 (3×3×3) = 27. 12 + 27 = 39.' },
-  { id:10, subj:'mat', diff:'medio', text:'Se um candidato percorre 30 km em exatos 30 minutos, qual foi sua velocidade média em km/h?', opts:['A) 30 km/h','B) 45 km/h','C) 60 km/h','D) 90 km/h'], answer:2, explain:'Se faz 30km em meia hora, em 1 hora inteira fará o dobro = 60km/h.' },
-  { id:11, subj:'mat', diff:'dificil', text:'A média aritmética de quatro notas é 7,5. Se as três primeiras notas são 8, 7 e 6, qual é a quarta nota?', opts:['A) 8','B) 9','C) 9,5','D) 10'], answer:1, explain:'Soma total = 7,5×4 = 30. Soma das três primeiras = 8+7+6 = 21. Quarta nota = 30−21 = 9.' },
-  { id:12, subj:'mat', diff:'medio', text:'Divida R$480 entre A, B e C em partes diretamente proporcionais a 2, 3 e 5. Quanto recebe o maior?', opts:['A) R$150','B) R$240','C) R$300','D) R$200'], answer:1, explain:'Total de partes = 2+3+5 = 10. 480 / 10 = 48 (cada parte). Maior recebe 5 partes = 5 × 48 = R$ 240.' },
-  { id:13, subj:'mat', diff:'dificil', text:'Um produto custa R$120. Sofre um aumento de 10% e, depois, um desconto de 10%. O valor final é:', opts:['A) R$120,00','B) R$118,80','C) R$121,20','D) R$110,00'], answer:1, explain:'Aumento de 10%: 120 + 12 = 132. Desconto de 10% sobre 132 = 13,20. 132 - 13,20 = 118,80.' },
-  
-  // PORTUGUÊS
-  { id:14, subj:'port', diff:'facil', text:'Assinale a alternativa onde o uso da crase está CORRETO:', opts:['A) O recruta andou à pé.','B) Ele referiu-se à missão.','C) Treino à partir de hoje.','D) Entregue à ele.'], answer:1, explain:'Quem se refere, refere-se A (algo). Missão aceita o artigo A. A+A=À. Nunca use crase antes de masc. (pé/ele) ou verbos (partir).' },
-  { id:15, subj:'port', diff:'facil', text:'Assinale a alternativa em que todas as palavras estão acentuadas corretamente pela mesma regra:', opts:['A) Café, Cipó, Tático','B) Marinha, História, Herói','C) Água, Série, Próprio','D) Lâmpada, Exército, Pátio'], answer:2, explain:'Água, série e próprio são paroxítonas terminadas em ditongo.' },
-  { id:16, subj:'port', diff:'medio', text:'Complete: ____ os fuzileiros se atrasaram? Não sei o ____ da demora.', opts:['A) Por que - porquê','B) Porque - por que','C) Por quê - porquê','D) Por que - porque'], answer:0, explain:'Início de interrogativa: Por que (separado). "O motivo" usa "o porquê" (junto com acento).' },
-  { id:17, subj:'port', diff:'medio', text:'Na frase "Se ele ESTUDASSE, PASSARIA", os verbos estão no:', opts:['A) Pretérito Perfeito e Futuro','B) Imperfeito do Subjuntivo e Futuro do Pretérito','C) Presente e Imperfeito','D) Mais-Que-Perfeito e Futuro'], answer:1, explain:'Terminação -SSE indica hipótese (Imp. Subjuntivo). Terminação -RIA é Futuro do Pretérito (condicionado).' },
-  { id:18, subj:'port', diff:'medio', text:'Na frase "Chegaram cedo as novas recrutas", qual é o núcleo do sujeito?', opts:['A) Chegaram','B) Cedo','C) Novas','D) Recrutas'], answer:3, explain:'Quem chegou cedo? "As novas recrutas" (Sujeito). O núcleo (palavra principal) é o substantivo "recrutas".' },
-  { id:19, subj:'port', diff:'facil', text:'A palavra "corajoso" na frase "O fuzileiro corajoso cumpriu a missão" é:', opts:['A) Objeto direto','B) Predicativo do sujeito','C) Adjunto adnominal','D) Adjunto adverbial'], answer:2, explain:'"Corajoso" qualifica o substantivo "fuzileiro", sendo um ADJUNTO ADNOMINAL — modifica o núcleo do sujeito.' },
-  { id:20, subj:'port', diff:'dificil', text:'Em "Precisa-se de soldados disciplinados", o verbo "precisa-se" indica:', opts:['A) Voz passiva reflexiva','B) Sujeito indeterminado','C) Voz passiva analítica','D) Oração sem sujeito'], answer:1, explain:'Quando "se" é índice de indeterminação do sujeito, o verbo fica no singular mesmo com complemento no plural. O sujeito está indeterminado.' },
-  { id:21, subj:'port', diff:'facil', text:'Assinale a frase INCORRETA quanto à colocação pronominal:', opts:['A) Não me diga isso.','B) Entregar-lhe-ei o relatório.','C) Me passe o fuzil.','D) O recruta sentou-se exausto.'], answer:2, explain:'Não se inicia frase formal com pronome oblíquo (Me, Te, Se). O correto: "Passe-me o fuzil".' },
-  { id:22, subj:'port', diff:'facil', text:'O plural de CIDADÃO, TROFÉU e CORONEL é:', opts:['A) Cidadões, Troféus, Coroneis','B) Cidadãos, Troféus, Coronéis','C) Cidadãos, Troféis, Coronéis','D) Cidadões, Troféis, Coroneis'], answer:1, explain:'Cidadão -> Cidadãos. Troféu -> Troféus. Coronel -> Coronéis (-el vira -éis).' },
-  { id:23, subj:'port', diff:'medio', text:'Qual figura de linguagem existe na frase "O soldado foi um leão na batalha"?', opts:['A) Eufemismo','B) Paradoxo','C) Metáfora','D) Hipérbole'], answer:2, explain:'Metáfora é uma comparação implícita. Transferiu a característica de ferocidade do leão para o soldado sem usar o "como".' },
-  { id:24, subj:'port', diff:'facil', text:'Assinale a vírgula CORRETA separando o vocativo:', opts:['A) Fuzileiros, o batalhão está pronto.','B) O comandante, fuzileiro chamou.','C) As armas, do fuzileiro estão limpas.','D) Marchamos, pela manhã.'], answer:0, explain:'Vocativo é um chamamento ("Fuzileiros"). Ele sempre deve ser isolado por vírgulas.' },
-  { id:25, subj:'port', diff:'dificil', text:'"A disciplina torna grandes os pequenos batalhões". Significa que:', opts:['A) Batalhões pequenos são sempre fortes.','B) A disciplina compensa o tamanho do grupo.','C) Tropas grandes não têm disciplina.','D) Apenas pequenos grupos têm foco.'], answer:1, explain:'Interpretação: a disciplina age como um multiplicador de força, tornando um contingente pequeno em algo grande/forte.' }
-];
+/* ---------- preços ---------- */
+const live=o=>!o.until||o.until>=today();
+const eff=o=>o.promo>0?o.promo:o.price;
+const offs=(e,it,st)=>e.offers.filter(o=>o.pid==it.id&&live(o)&&(!st||o.store==st));
+function best(e,it,st){const os=offs(e,it,st);if(!os.length)return{p:it.price};const o=os.reduce((a,b)=>eff(b)<eff(a)?b:a);return{p:eff(o),o}}
+const stores=e=>[...new Set(e.offers.filter(live).map(o=>o.store))];
+function rows(e,m){m=m||e.plan;let s=null;const ss=stores(e);
+ if(m=='single'&&ss.length)s=ss.map(x=>[x,e.items.reduce((t,it)=>t+best(e,it,x).p*it.qty,0)]).sort((a,b)=>a[1]-b[1])[0][0];
+ return e.items.map(it=>{const r=s?best(e,it,s):best(e,it);return{it,p:r.p,o:r.o,est:!r.o,sub:r.p*it.qty}})}
+const estTot=e=>e.items.reduce((t,i)=>t+i.price*i.qty,0);
+const total=e=>sum(rows(e));
+const guests=e=>e.ad+e.kids;
+const promoSave=r=>r.reduce((t,x)=>t+(x.o&&x.o.promo>0?(x.o.price-x.o.promo)*x.it.qty:0),0);
 
-// ===================== ESTADO =====================
-let state = {
-  xp: 0,
-  topicsDone: [],
-  simHistory: [],
-  currentTopicIdx: 0,
-  currentSubject: 'mat',
-  practicePool: [],
-  practiceQIndex: 0,
-  
-  simPool: [],
-  simAnswers: [],
-  simTimer: null,
-  simTimeRemaining: 0,
-  simCurrentQ: 0
-};
+async function upd(){
+ const e=cur();
+ if(typeof window.PRICE_PROVIDER=='function'){try{const n=await window.PRICE_PROVIDER(e);if(Array.isArray(n))e.offers.push(...n)}catch(x){toast('O provedor de preços falhou; mantendo os dados atuais.')}}
+ const exp=e.offers.filter(o=>!live(o)).length,prev=e.hist[e.hist.length-1];
+ const eco=sum(rows(e,'eco')),sg=sum(rows(e,'single')),n=e.offers.filter(live).length,pm=e.offers.filter(o=>live(o)&&o.promo>0).length;
+ e.hist.push({t:Date.now(),eco,sg,est:estTot(e),n,pm});
+ toast(`Preços atualizados: ${n} ofertas válidas, ${pm} promoções, ${exp} vencidas.${prev?' Variação: '+fm(eco-prev.eco):''}`);
+ R()}
 
-// ===================== CORE / INIT =====================
-function init() {
-  updateDashboard();
-  updateProgressPage();
-}
+/* ---------- ações ---------- */
+function set(k,v){const e=cur();e[k]=v;if(k=='nopork'||k=='beer')prefs(e);calc(e);R()}
+function itSet(id,k,v){const e=cur(),it=e.items.find(i=>i.id==id);it[k]=v;if(k=='qty'){it.man=true;if(!(v>=0))it.qty=0}R()}
+function qstep(id,d){const e=cur(),it=e.items.find(i=>i.id==id),s=it.unit=='kg'?.5:1;it.qty=Math.max(0,+(it.qty+d*s).toFixed(2));it.man=true;R()}
+function del(id){const e=cur();e.items=e.items.filter(i=>i.id!=id);R()}
+function regen(){const e=cur();e.items=BASE.filter(b=>!(b[0]=='suina'&&e.nopork)&&!(b[0]=='cerveja'&&!e.beer)).map(mk);calc(e);R();toast('Sugestão recalculada.')}
+function addItem(){const e=cur(),v=id=>$(id).value;if(!v('n_name').trim())return toast('Informe o nome do produto.');
+ e.items.push({id:'c'+Date.now(),cat:v('n_cat'),name:v('n_name').trim(),unit:v('n_un'),pa:0,price:+v('n_pr')||0,f:'',qty:+v('n_q')||1,brand:'',man:true});R()}
+function addOffer(){const e=cur(),v=id=>$(id).value;if(!v('o_store').trim()||!(+v('o_price')>0))return toast('Informe mercado e preço.');
+ e.offers.push({pid:v('o_pid'),store:v('o_store').trim(),addr:v('o_addr'),bairro:v('o_bairro')||e.bairro,brand:v('o_brand'),price:+v('o_price'),promo:+v('o_promo')||0,until:v('o_until'),link:v('o_link'),at:now()});
+ toast('Oferta registrada.');R()}
+function delOffer(i){cur().offers.splice(i,1);R()}
+function tab(t){S.tab=t;R();scrollTo(0,0)}
+function openEv(id){S.cur=id;S.tab='lista';R()}
+function newEvent(){const e=newEv();S.evs.unshift(e);S.cur=e.id;S.tab='evento';R()}
+function dup(id){const o=JSON.parse(JSON.stringify(S.evs.find(e=>e.id==id)));o.id=Date.now()+'d';o.name+=' (cópia)';o.hist=[];o.chk={};o.created=Date.now();S.evs.unshift(o);S.cur=o.id;S.tab='evento';R()}
+function delEv(id){if(!confirm('Excluir este evento?'))return;S.evs=S.evs.filter(e=>e.id!=id);if(!S.evs.length)S.evs=[newEv()];S.cur=S.evs[0].id;R()}
+function chk(id,v){cur().chk[id]=v;R()}
+const gUrl=q=>'https://www.google.com/search?tbm=shop&q='+encodeURIComponent(q);
 
-function showSection(id, btnObj) {
-  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
-  document.getElementById(id).classList.add('active');
-  if(btnObj) {
-    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-    btnObj.classList.add('active');
-  }
-}
+function shareText(){const e=cur(),r=rows(e);let t=`*${e.name}* - ${guests(e)} convidados\nLista de compras (${now()})\n\n`;
+ r.forEach(x=>{t+=`${e.chk[x.it.id]?'✅':'⬜'} ${fq(x.it.qty,x.it.unit)} ${x.it.name}${x.it.brand?' ('+x.it.brand+')':''} - ${fm(x.sub)}${x.o?' @ '+x.o.store:' (estimativa)'}\n`});
+ return t+`\nTotal: ${fm(sum(r))} | Por pessoa: ${fm(sum(r)/guests(e))}`}
+function wa(){window.open('https://wa.me/?text='+encodeURIComponent(shareText()),'_blank')}
+async function share(){try{if(navigator.share)await navigator.share({title:cur().name,text:shareText()});else{await navigator.clipboard.writeText(shareText());toast('Lista copiada.')}}catch(x){}}
 
-function addXP(amount) {
-  state.xp += amount;
-  document.getElementById('xpDisplay').innerText = state.xp;
-  let pct = Math.min((state.xp / 5000)*100, 100);
-  document.getElementById('xpBar').style.width = pct + '%';
-}
+function pdf(){
+ const e=cur(),r=rows(e),g=guests(e);let h=`<h1>🔥 ${esc(e.name)}</h1><p><b>${g} convidados</b> (${e.ad} adultos, ${e.kids} crianças) | ${esc(e.bairro)} ${esc(e.city)} | Pesquisa em ${now()}<br>Modo: ${MODES[e.mode]} | Compra: ${e.plan=='single'?'em um único mercado':'economia entre mercados'}</p>`;
+ Object.keys(CAT).forEach(c=>{const rr=r.filter(x=>x.it.cat==c);if(!rr.length)return;
+  h+=`<h3>${CAT[c][0]} ${CAT[c][1]}</h3><table><tr><th>Produto</th><th>Qtd.</th><th>Preço un.</th><th>Mercado / endereço</th><th class=t>Subtotal</th></tr>`;
+  rr.forEach(x=>h+=`<tr><td>${esc(x.it.name)} ${esc(x.it.brand)}${x.it.use?'<br><small>para: '+esc(x.it.use)+'</small>':''}</td><td>${fq(x.it.qty,x.it.unit)}</td><td>${x.p?fm(x.p):'ver ingredientes'}${x.o&&x.o.promo>0?' (promo)':''}</td><td>${x.o?esc(x.o.store)+'<br>'+esc(x.o.addr||'')+' '+esc(x.o.bairro||''):(x.p?'Estimativa (sem oferta confirmada)':'Preparo caseiro')}</td><td class=t>${fm(x.sub)}</td></tr>`);
+  h+=`<tr><td colspan=4><b>Subtotal ${CAT[c][1]}</b></td><td class=t><b>${fm(sum(rr))}</b></td></tr></table>`});
+ h+=`<h2>Total: ${fm(sum(r))} | Por pessoa: ${fm(sum(r)/g)}</h2><p>Valores marcados como estimativa não são ofertas confirmadas. Confira os preços no mercado.</p>`;
+ $('print').innerHTML=h;setTimeout(()=>print(),150)}
 
-function updateDashboard() {
-  document.getElementById('dashTotalQ').innerText = state.xp / 10; 
-  let sims = state.simHistory.length;
-  document.getElementById('dashSims').innerText = sims;
-  
-  if(sims > 0) {
-    let avg = state.simHistory.reduce((acc, h) => acc + h.pct, 0) / sims;
-    document.getElementById('dashHitRate').innerText = Math.round(avg) + '%';
-  }
+/* ---------- views ---------- */
+const V={};
+V.evento=e=>`<div class=card><h2>Configuração do evento</h2><div class=grid>
+<label>Nome do evento<input value="${esc(e.name)}" onchange="set('name',this.value)"></label>
+<label>Tipo<select onchange="set('type',this.value)">${[['churrasco','Churrasco'],['confra','Confraternização'],['festa','Festa']].map(a=>`<option value=${a[0]} ${e.type==a[0]?'selected':''}>${a[1]}</option>`).join('')}</select></label>
+<label>Adultos<input type=number min=0 value=${e.ad} onchange="set('ad',Math.max(0,+this.value||0))"></label>
+<label>Crianças<input type=number min=0 value=${e.kids} onchange="set('kids',Math.max(0,+this.value||0))"></label>
+<label>Adultos vegetarianos<input type=number min=0 value=${e.veg} onchange="set('veg',Math.max(0,+this.value||0))"></label>
+<label>Duração (horas)<input type=number min=1 max=14 value=${e.h} onchange="set('h',Math.min(14,Math.max(1,+this.value||5)))"></label>
+<label>Bairro<input value="${esc(e.bairro)}" placeholder="Ex.: Tijuca" onchange="set('bairro',this.value)"></label>
+<label>Cidade<input value="${esc(e.city)}" placeholder="Ex.: Rio de Janeiro" onchange="set('city',this.value)"></label>
+<label>Orçamento máximo (R$)<input type=number min=0 value=${e.budget||''} placeholder="Sem limite" onchange="set('budget',+this.value||0)"></label></div>
+<p class=m>Total: <b>${guests(e)} convidados</b>. Altere os números a qualquer momento: as quantidades sem ajuste manual são recalculadas.</p>
+<label>Perfil de consumo</label><div class=seg>${Object.keys(MODES).map(k=>`<button class="btn ${e.mode==k?'':'l'}" onclick="set('mode','${k}')">${MODES[k]}</button>`).join('')}</div>
+<label class=chk><input type=checkbox ${e.nopork?'checked':''} onchange="set('nopork',this.checked)">Sem carne suína</label>
+<label class=chk><input type=checkbox ${e.beer?'checked':''} onchange="set('beer',this.checked)">Incluir cerveja (somente adultos)</label>
+<button class="btn big" onclick="tab('lista')">Ver lista sugerida</button></div>
+<div class=card><h2>Parâmetros de consumo</h2><p class=m>Por adulto no perfil intermediário (5 h): carnes ≈ 480 g, bebidas ≈ 1,4 L sem álcool. Crianças consomem 50% da comida e 60% das bebidas. Econômico = -20%, Completo = +25%. Cada hora a mais aumenta comida em 7% e bebida em 10%. Para mudar um produto, edite a quantidade na lista.</p>
+<button class="btn l" onclick="regen()">Recalcular sugestão (descarta ajustes)</button></div>`;
 
-  // Update modules progress (teoria lida)
-  let matDone = state.topicsDone.filter(t => t.startsWith('mat_')).length;
-  let portDone = state.topicsDone.filter(t => t.startsWith('port_')).length;
-  
-  let pMat = Math.round((matDone / TOPICS.mat.length) * 100) || 0;
-  let pPort = Math.round((portDone / TOPICS.port.length) * 100) || 0;
+V.lista=e=>{const t=total(e);let h=`<div class=card><div class=row><div><b>${guests(e)} convidados</b><br><span class=m>${MODES[e.mode]} - ${e.h} h</span></div><div style="text-align:right"><b style="font-size:22px">${fm(t)}</b><br><span class=m>${fm(t/guests(e))} por pessoa</span></div></div>${budBar(e,t)}</div>`;
+ Object.keys(CAT).forEach(c=>{const its=e.items.filter(i=>i.cat==c);if(!its.length)return;
+  h+=`<div class=card><h2>${CAT[c][0]} ${CAT[c][1]}</h2>`+its.map(i=>{const b=best(e,i);return `<div class=it>
+<div class=in><input value="${esc(i.name)}" onchange="itSet('${i.id}','name',this.value)"><input value="${esc(i.brand)}" placeholder="Marca / tipo" onchange="itSet('${i.id}','brand',this.value)"></div>
+<div class=qt><button onclick="qstep('${i.id}',-1)">−</button><input type=number step=any value=${i.qty} onchange="itSet('${i.id}','qty',+this.value)"><button onclick="qstep('${i.id}',1)">+</button></div>
+<div class=pr><span>${ICON[i.id]||'📦'} ${i.unit} ${i.man&&i.pa?'<span class="tag p">ajustado</span>':''}</span><span>R$/${i.unit} <input type=number step=any value=${i.price} onchange="itSet('${i.id}','price',+this.value||0)"></span><b>${fm(b.p*i.qty)}</b><button class="btn s l" onclick="del('${i.id}')">Excluir</button></div></div>`}).join('')+'</div>'});
+ return h+`<div class=card><h2>Adicionar produto</h2><div class=grid><label>Nome<input id=n_name placeholder="Ex.: Abacaxi"></label>
+<label>Categoria<select id=n_cat>${Object.keys(CAT).map(c=>`<option value=${c}>${CAT[c][1]}</option>`).join('')}</select></label>
+<label>Unidade<select id=n_un><option>kg</option><option>L</option><option>un</option></select></label>
+<label>Quantidade<input id=n_q type=number step=any value=1></label><label>Preço estimado (R$)<input id=n_pr type=number step=any></label></div>
+<button class="btn big" style="margin-top:10px" onclick="addItem()">Adicionar à lista</button></div>`};
 
-  document.getElementById('pMat').style.width = pMat + '%';
-  document.getElementById('pMatLbl').innerText = pMat + '%';
-  document.getElementById('pPort').style.width = pPort + '%';
-  document.getElementById('pPortLbl').innerText = pPort + '%';
-}
+function budBar(e,t){if(!e.budget)return '';const p=Math.min(100,t/e.budget*100);
+ return `<div class="bar ${t>e.budget?'x':''}" style="margin-top:10px"><i style="width:${p}%"></i></div><p class=m>${t>e.budget?`⚠️ ${fm(t-e.budget)} acima do orçamento de ${fm(e.budget)}. Tente o perfil Econômico ou reduza itens.`:`Dentro do orçamento: sobram ${fm(e.budget-t)} de ${fm(e.budget)}.`}</p>`}
 
-// ===================== TEORIA =====================
-function renderTopicList() {
-  let lMat = document.getElementById('listMat');
-  let lPort = document.getElementById('listPort');
-  lMat.innerHTML = ''; lPort.innerHTML = '';
+V.precos=e=>{const ss=stores(e),single=sum(rows(e,'single')),eco=sum(rows(e,'eco')),r=rows(e);
+ const q=encodeURIComponent('supermercados '+e.bairro+' '+e.city);
+ let h=`<div class=card><h2>Pesquisa de preços</h2><p class=m>Este app roda sem servidor e não consegue ler sites de mercados diretamente. Use os atalhos para achar ofertas reais, registre-as abaixo e o app compara tudo. Sem oferta registrada, o produto usa uma <span class="tag e">ESTIMATIVA</span> de referência, nunca confundida com preço confirmado.</p>
+<div class=row><a class="btn l" style="text-align:center;text-decoration:none" target=_blank href="https://www.google.com/maps/search/${q}">📍 Mercados perto de ${esc(e.bairro||'você')}</a><a class="btn l" style="text-align:center;text-decoration:none" target=_blank href="${gUrl('ofertas churrasco '+e.bairro+' '+e.city)}">🔎 Ofertas na região</a></div>
+<button class="btn r big" style="margin-top:10px" onclick="upd()">🔄 ATUALIZAR PREÇOS</button>
+<p class=m>Última atualização: ${e.hist.length?new Date(e.hist[e.hist.length-1].t).toLocaleString('pt-BR'):'nunca'}. Ao atualizar: ofertas vencidas saem do cálculo, o total é refeito e o histórico guarda o resultado. Desenvolvedores: defina <code>window.PRICE_PROVIDER</code> para integrar uma API de preços.</p></div>
+<div class=card><h2>Como comprar</h2><div class=seg><button class="btn ${e.plan=='single'?'':'l'}" onclick="set('plan','single')">Um único mercado<br>${fm(single)}</button><button class="btn ${e.plan=='eco'?'':'l'}" onclick="set('plan','eco')">Máxima economia<br>${fm(eco)}</button></div>
+<p class=m>${ss.length?`Mercados com ofertas: ${ss.map(esc).join(', ')}. Economia entre mercados: ${fm(single-eco)}.`:'Registre ofertas para comparar mercados.'}</p></div>
+<div class=card><h2>Melhor preço por produto</h2>`;
+ h+=r.map(x=>{const o=x.o,os=offs(e,x.it);return `<div class=it><div><b>${ICON[x.it.id]||'📦'} ${esc(x.it.name)}</b> ${o?'<span class="tag o">OFERTA</span>':'<span class="tag e">ESTIMATIVA</span>'}${o&&o.promo>0?' <span class="tag p">PROMO</span>':''}<br><span class=m>${o?`${esc(o.store)} - ${esc(o.addr||'')} ${esc(o.bairro||'')}<br>${esc(o.brand||'')} · atualizado em ${esc(o.at)}${o.until?' · válido até '+o.until.split('-').reverse().join('/'):''}${o.link?` · <a target=_blank href="${esc(o.link)}">ver oferta</a>`:''}${os.length>1?` · ${os.length} ofertas comparadas`:''}`:`Sem oferta confirmada. <a target=_blank href="${gUrl(x.it.name+' '+e.city)}">buscar preço</a>`}</span></div><div style="text-align:right"><b>${fm(x.p)}/${x.it.unit}</b>${o&&o.promo>0?`<br><s class=m>${fm(o.price)}</s>`:''}</div></div>`}).join('')+'</div>';
+ h+=`<div class=card><details><summary><b>⚙️ Integrar uma API de preços (opcional)</b></summary><p class=m>Informe o endereço de um serviço seu ou de terceiros. O app envia por POST {bairro, cidade, itens} e espera uma lista JSON com pid, store, addr, bairro, brand, price, promo, until e link. Ao tocar em ATUALIZAR PREÇOS, as ofertas recebidas entram na comparação.</p><input value="${esc(S.api||'')}" placeholder="https://sua-api.com/precos" onchange="S.api=this.value.trim();persist();toast('API salva.')"></details></div><div class=card><h2>Registrar oferta encontrada</h2><div class=grid><label>Produto<select id=o_pid>${e.items.map(i=>`<option value=${i.id}>${esc(i.name)}</option>`).join('')}</select></label>
+<label>Mercado<input id=o_store></label><label>Endereço<input id=o_addr></label><label>Bairro<input id=o_bairro value="${esc(e.bairro)}"></label><label>Marca e apresentação<input id=o_brand placeholder="Ex.: Friboi, peça 1,2 kg"></label>
+<label>Preço por unidade/kg (R$)<input id=o_price type=number step=any></label><label>Preço promocional (R$)<input id=o_promo type=number step=any></label><label>Válido até<input id=o_until type=date></label><label>Link da oferta<input id=o_link placeholder="https://"></label></div>
+<button class="btn big" style="margin-top:10px" onclick="addOffer()">Salvar oferta</button></div>`;
+ if(e.offers.length)h+=`<div class=card><h2>Ofertas registradas</h2>`+e.offers.map((o,i)=>{const it=e.items.find(x=>x.id==o.pid);return `<div class=it><div>${esc(it?it.name:o.pid)} - ${fm(eff(o))} ${live(o)?'':'<span class="tag p">EXPIRADA</span>'}<br><span class=m>${esc(o.store)} · ${esc(o.at)}</span></div><button class="btn s l" onclick="delOffer(${i})">Remover</button></div>`}).join('')+'</div>';
+ return h};
 
-  TOPICS.mat.forEach((t, i) => {
-    let isDone = state.topicsDone.includes('mat_' + t.id);
-    let isActive = (state.currentSubject === 'mat' && state.currentTopicIdx === i);
-    lMat.innerHTML += `<li class="topic-item ${isDone?'done':''} ${isActive?'active':''}" onclick="setTopic('mat', '${t.id}')"><div class="dot"></div> ${t.label}</li>`;
-  });
+V.resumo=e=>{const r=rows(e),t=sum(r),g=guests(e),ct={};Object.keys(CAT).forEach(c=>ct[c]=sum(r.filter(x=>x.it.cat==c)));
+ const est=estTot(e),ps=promoSave(r),sg=sum(rows(e,'single')),eco=sum(rows(e,'eco'));let acc=0;
+ const donut=`<svg viewBox="0 0 42 42" width=170 height=170>${Object.keys(CAT).map(c=>{const p=t?ct[c]/t*100:0,s=`<circle cx=21 cy=21 r=15.9155 fill=none stroke="${CAT[c][2]}" stroke-width=7 stroke-dasharray="${p} ${100-p}" stroke-dashoffset="${25-acc}"/>`;acc+=p;return s}).join('')}<text x=21 y=22 text-anchor=middle font-size=4.5 font-weight=700>${fm(t)}</text></svg>`;
+ const H=e.hist;let chart='<p class=m>Toque em ATUALIZAR PREÇOS na aba Preços para começar o histórico.</p>';
+ if(H.length>1){const mx=Math.max(...H.map(x=>x.eco)),mn=Math.min(...H.map(x=>x.eco)),pts=H.map((x,i)=>`${10+i*(280/(H.length-1))},${70-(mx==mn?30:(x.eco-mn)/(mx-mn)*55)}`).join(' ');chart=`<svg viewBox="0 0 300 80" width="100%"><polyline fill=none stroke="#c0261c" stroke-width=3 points="${pts}"/></svg><p class=m>De ${fm(H[0].eco)} para ${fm(H[H.length-1].eco)} (${H.length} atualizações)</p>`}
+ else if(H.length)chart=`<p class=m>1 atualização registrada: ${fm(H[0].eco)}. Atualize de novo para comparar.</p>`;
+ return `<div class=card><h2>Resumo financeiro</h2><div class=kpi>
+<div class=hot><b>${fm(t)}</b><span>Valor total</span></div><div class=hot><b>${fm(t/g)}</b><span>Custo por pessoa</span></div>
+<div><b>${g}</b><span>Convidados</span></div><div><b>${e.items.length}</b><span>Produtos</span></div>
+${Object.keys(CAT).map(c=>`<div><b>${fm(ct[c])}</b><span>${CAT[c][1]}</span></div>`).join('')}
+<div><b>${fm(ps+Math.max(0,sg-eco))}</b><span>Economia potencial (promoções + dividir mercados)</span></div></div>${budBar(e,t)}</div>
+<div class=card><h2>Distribuição dos gastos</h2><div class=row><div style="flex:0 0 170px">${donut}</div><div>${Object.keys(CAT).map(c=>`<p style="margin:4px 0"><span style="color:${CAT[c][2]}">●</span> ${CAT[c][0]} ${CAT[c][1]}: ${t?Math.round(ct[c]/t*100):0}%</p>`).join('')}</div></div></div>
+<div class=card><h2>Planejado x atualizado</h2><div class=kpi><div><b>${e.budget?fm(e.budget):'-'}</b><span>Orçamento máximo</span></div><div><b>${fm(H.length?H[0].eco:est)}</b><span>${H.length?'Primeira pesquisa':'Estimativa inicial'}</span></div><div><b>${fm(t)}</b><span>Valor atual</span></div></div>${chart}</div>
+<button class="btn r big" onclick="pdf()">📄 GERAR LISTA DE COMPRAS PDF</button>`};
 
-  TOPICS.port.forEach((t, i) => {
-    let isDone = state.topicsDone.includes('port_' + t.id);
-    let isActive = (state.currentSubject === 'port' && state.currentTopicIdx === i);
-    lPort.innerHTML += `<li class="topic-item ${isDone?'done':''} ${isActive?'active':''}" onclick="setTopic('port', '${t.id}')"><div class="dot"></div> ${t.label}</li>`;
-  });
-}
+V.compras=e=>{const r=rows(e),g={};r.forEach(x=>{const k=x.o?x.o.store+(x.o.addr?' - '+x.o.addr:''):'Sem oferta confirmada (estimativa)';(g[k]=g[k]||[]).push(x)});
+ const done=r.filter(x=>e.chk[x.it.id]).length;
+ return `<div class=card><h2>Lista de compras</h2><div class=bar><i style="width:${done/r.length*100}%"></i></div><p class=m>${done} de ${r.length} comprados</p>
+<div class=row><button class="btn r" onclick="pdf()">📄 Gerar PDF</button><button class=btn onclick="wa()">WhatsApp</button><button class="btn l" onclick="share()">Compartilhar</button></div></div>`+
+ Object.keys(g).map(k=>`<div class=card><h2>${esc(k)}</h2>`+g[k].map(x=>`<label class=chk style="${e.chk[x.it.id]?'opacity:.5;text-decoration:line-through':''}"><input type=checkbox ${e.chk[x.it.id]?'checked':''} onchange="chk('${x.it.id}',this.checked)"><span style="flex:1">${ICON[x.it.id]||'📦'} <b>${fq(x.it.qty,x.it.unit)}</b> ${esc(x.it.name)} ${esc(x.it.brand)}</span><b>${fm(x.sub)}</b></label>`).join('')+`<p style="text-align:right;margin:6px 0 0"><b>Subtotal: ${fm(sum(g[k]))}</b></p></div>`).join('')};
 
-function setTopic(subj, id) {
-  state.currentSubject = subj;
-  let idx = TOPICS[subj].findIndex(x => x.id === id);
-  state.currentTopicIdx = idx;
-  renderTopicList();
-  
-  let content = THEORY[id];
-  if(content) {
-    document.getElementById('theoryTitle').innerText = content.title;
-    document.getElementById('theorySubtitle').innerText = content.subtitle;
-    document.getElementById('theoryContent').innerHTML = content.content;
-  } else {
-    document.getElementById('theoryTitle').innerText = TOPICS[subj][idx].label;
-    document.getElementById('theorySubtitle').innerText = 'Em Breve';
-    document.getElementById('theoryContent').innerHTML = '<p style="color:var(--gray)">Conteúdo em desenvolvimento.</p>';
-  }
-}
+V.eventos=e=>{const tot=S.evs.reduce((t,x)=>t+total(x),0);
+ return `<button class="btn big" onclick="newEvent()" style="margin-bottom:14px">+ Novo evento</button>
+<div class=card><h2>Histórico de eventos</h2><p class=m>${S.evs.length} evento(s) salvos automaticamente neste aparelho. Soma planejada: <b>${fm(tot)}</b>.</p>`+
+ S.evs.map(x=>`<div class=it><div><b>${esc(x.name)}</b> ${x.id==e.id?'<span class="tag o">aberto</span>':''}<br><span class=m>${guests(x)} convidados · ${MODES[x.mode]} · ${new Date(x.created).toLocaleDateString('pt-BR')}<br>${fm(total(x))} (${fm(total(x)/guests(x))} por pessoa)</span></div>
+<div class=row style="flex-wrap:nowrap"><button class="btn s" onclick="openEv('${x.id}')">Abrir</button><button class="btn s l" onclick="dup('${x.id}')">Duplicar</button><button class="btn s l" onclick="delEv('${x.id}')">🗑</button></div></div>`).join('')+'</div>'};
 
-function markTopicDone() {
-  let tId = state.currentSubject + '_' + TOPICS[state.currentSubject][state.currentTopicIdx].id;
-  if(!state.topicsDone.includes(tId)) {
-    state.topicsDone.push(tId);
-    addXP(50);
-    renderTopicList();
-    updateDashboard();
-    updateProgressPage();
-    alert('+50 XP! Tópico marcado como lido.');
-  }
-}
+function R(){const e=cur();
+ $('app').innerHTML=`<header><h1>🔥 Churrasco Inteligente<small>${esc(e.name)} · ${guests(e)} convidados · ${fm(total(e))}</small></h1><button class="btn r" onclick="upd()">🔄 ATUALIZAR PREÇOS</button></header><main>${V[S.tab](e)}</main>
+<nav>${TABS.map(t=>`<button class="${S.tab==t[0]?'on':''}" onclick="tab('${t[0]}')"><b>${t[1]}</b>${t[2]}</button>`).join('')}</nav>`;
+ persist()}
+const nm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function build(e){const old=e.items||[];e.items=e.sel.filter(id=>CATALOG[id]).map(id=>{const o=old.find(i=>i.id==id),n=Object.assign({qty:0,brand:'',man:false,pa:0},CATALOG[id]);if(o){n.qty=o.qty;n.brand=o.brand;n.man=o.man;n.price=o.price}return n})}
+function calc(e){
+ const A=e.ad,K=e.kids,V=Math.min(e.veg,A),mo=e.mode,tf={churrasco:[1,1],confra:[.85,1],festa:[.6,1.2]}[e.type],hf=1+(e.h-5)*.07,hd=1+(e.h-5)*.1;
+ const sm={eco:.9,med:1.1,full:1.35}[mo],dm={eco:1,med:1.25,full:1.5}[mo];
+ e.ip=e.ip||{};e.items.filter(i=>i.cat=='ingr').forEach(i=>e.ip[i.id]=i.price);e.items=e.items.filter(i=>i.cat!='ingr');
+ const gs=Object.keys(MEAT).filter(g=>e.items.some(i=>i.g==g)),tw=gs.reduce((t,g)=>t+MEAT[g][1],0);
+ e.items.forEach(it=>{if(it.man)return;const f=it.f||'';let q;
+  if(it.g)q=MEATPP[mo]*MEAT[it.g][1]/tw*(A-V+K*.5)*tf[0]*hf/e.items.filter(x=>x.g==it.g).length;
+  else if(f.includes('d'))q=it.pa*(f.includes('a')?A:A+K*.6)*dm*tf[1]*hd;
+  else q=it.pa*(f.includes('v')?A+K*.5+V*2:A+K*.5)*sm*hf;
+  it.qty=rd(q,it.unit)});
+ const ing={};
+ e.items.forEach(it=>{const s=SIDEBY[it.id];if(!s||!it.qty)return;s[4].forEach(r=>{const g=ing[r[0]]=ing[r[0]]||{q:0,f:[]};g.q+=r[1]*it.qty;if(!g.f.includes(s[1]))g.f.push(s[1])})});
+ Object.keys(ing).forEach(k=>{const d=ING[k];e.items.push({id:k,cat:'ingr',name:d[0],unit:d[1],price:e.ip[k]||d[2],qty:rd(ing[k].q,d[1]),pa:0,f:'',brand:'',man:false,use:ing[k].f.join(', '),ic:'🧑‍🍳'})})}
+function newEv(o){const e=Object.assign({id:Date.now()+Math.random().toString(36).slice(2,5),name:'Meu churrasco',ad:28,kids:7,veg:0,city:'',bairro:'',uf:'',cep:'',rua:'',type:'churrasco',h:5,mode:'med',nopork:false,beer:false,budget:0,plan:'eco',offers:[],hist:[],chk:{},sel:DEF.slice(),items:[],ip:{},created:Date.now()},o||{});build(e);calc(e);return e}
+function prefs(e){e.sel=e.sel.filter(id=>!(e.nopork&&(CATALOG[id].g=='sui'||id=='lsui'))&&id!='cerveja');if(e.beer)e.sel.push('cerveja');build(e)}
+function regen(){const e=cur();e.sel=DEF.slice();e.items=[];prefs(e);calc(e);R();toast('Cardápio padrão restaurado.')}
+function tog(id){const e=cur(),i=e.sel.indexOf(id);if(i<0)e.sel.push(id);else e.sel.splice(i,1);if(id=='cerveja')e.beer=i<0;build(e);calc(e);R()}
+function del(id){const e=cur();e.sel=e.sel.filter(x=>x!=id);build(e);calc(e);R()}
+function auto(id){const e=cur();e.items.find(i=>i.id==id).man=false;calc(e);R()}
+function filt(v){S.q=v;const q=nm(v);document.querySelectorAll('.chip').forEach(c=>c.style.display=nm(c.dataset.n).includes(q)?'':'none');document.querySelectorAll('.sec').forEach(s=>s.style.display=[...s.querySelectorAll('.chip')].some(c=>c.style.display!='none')?'':'none')}
 
-function startPracticeFromTheory() {
-  startPractice(state.currentSubject);
-}
+/* endereço */
+function apply(t,d){const e=cur();if(t=='e'){Object.assign(e,{cep:d.cep.replace('-',''),rua:d.logradouro,bairro:d.bairro,city:d.localidade,uf:d.uf});R()}else{S.of={addr:`${d.logradouro}, ${d.bairro}, ${d.localidade}/${d.uf}`,bairro:d.bairro};$('o_t').textContent='📍 '+S.of.addr}toast('Endereço preenchido: '+d.bairro+', '+d.localidade)}
+async function cepFill(t){const v=$(t+'_cep').value.replace(/\D/g,'');if(v.length!=8)return toast('O CEP precisa ter 8 números.');
+ try{const d=await(await fetch('https://viacep.com.br/ws/'+v+'/json/')).json();if(d.erro)return toast('CEP não encontrado. Use "Não sei o CEP".');apply(t,d)}catch(x){toast('Sem internet para consultar o CEP.')}}
+async function ruaBusca(t){const uf=$(t+'_uf').value,c=$(t+'_city').value.trim(),r=$(t+'_rua').value.trim();if(!uf||c.length<3||r.length<3)return toast('Escolha o estado e digite cidade e rua (mínimo 3 letras).');
+ try{const res=await(await fetch(`https://viacep.com.br/ws/${uf}/${encodeURIComponent(c)}/${encodeURIComponent(r)}/json/`)).json();if(!res.length)return toast('Nada encontrado. Confira a grafia.');S.found=res.slice(0,15);
+ $(t+'_res').innerHTML=S.found.map((d,i)=>`<button class="btn s l" style="display:block;width:100%;text-align:left;margin-top:6px" onclick="apply('${t}',S.found[${i}])">${esc(d.logradouro)} - ${esc(d.bairro)}, ${esc(d.localidade)}/${d.uf} (${d.cep})</button>`).join('')}catch(x){toast('Sem internet para buscar o endereço.')}}
+function addrBox(t,txt){return `<div class=grid><label>CEP<input id=${t}_cep inputmode=numeric maxlength=9 placeholder="00000-000" onchange="cepFill('${t}')"></label><div style="align-self:end"><button class="btn l" style="width:100%" onclick="cepFill('${t}')">🔎 Buscar CEP</button></div></div><p class=m id=${t}_t>${txt}</p>
+<details><summary class=m style="cursor:pointer"><b>Não sei o CEP</b>: buscar pelo nome da rua</summary><div class=grid style="margin-top:8px"><label>Estado<select id=${t}_uf><option value="">Escolha</option>${UFS.map(u=>`<option ${u==cur().uf&&t=='e'?'selected':''}>${u}</option>`).join('')}</select></label><label>Cidade<input id=${t}_city value="${t=='e'?esc(cur().city):''}"></label><label>Rua ou avenida<input id=${t}_rua></label></div><button class="btn l" style="margin-top:8px" onclick="ruaBusca('${t}')">Buscar endereço</button><div id=${t}_res></div></details>`}
 
-// ===================== TREINAMENTO =====================
-function startPractice(subj) {
-  showSection('exercicios');
-  document.getElementById('practiceConfig').style.display = 'none';
-  document.getElementById('practiceArea').style.display = 'block';
-  
-  let pool = QUESTIONS.filter(q => subj === 'all' || q.subj === subj);
-  // shuffle
-  pool.sort(() => Math.random() - 0.5);
-  
-  state.practicePool = pool;
-  state.practiceQIndex = 0;
-  loadPracticeQ();
-}
+/* ofertas */
+function addOffer(){const e=cur(),v=id=>$(id).value,p=+v('o_price');if(!(p>0))return toast('Informe o preço do produto.');if(!S.of)return toast('Busque o CEP do mercado para registrar o endereço.');
+ const d=+v('o_days');e.offers.push({pid:v('o_pid'),store:v('o_store'),addr:S.of.addr,bairro:S.of.bairro,brand:v('o_brand'),price:p,promo:+v('o_promo')||0,until:d?new Date(Date.now()+d*864e5).toISOString().slice(0,10):'',link:v('o_link'),at:now()});toast('Oferta registrada.');R()}
 
-function loadPracticeQ() {
-  let q = state.practicePool[state.practiceQIndex];
-  if(!q) { quitPractice(); return; }
+/* dicas */
+function tips(e){const T=[],A=e.ad,K=e.kids,g=A+K,t=total(e),it=id=>e.items.find(i=>i.id==id),grp=k=>e.items.filter(i=>i.g==k);
+ const mt=e.items.filter(i=>i.g).reduce((s,i)=>s+i.qty,0),pp=mt/Math.max(1,A+K*.5),nc=e.items.filter(i=>i.g).length;
+ T.push(['✅',`Carne total: ${mt.toFixed(1)} kg (cerca de ${Math.round(pp*1000)} g por adulto). Meta do perfil ${MODES[e.mode]}: ${MEATPP[e.mode]*1000} g.`]);
+ if(!nc)T.push(['⚠️','Nenhum corte de carne escolhido. Abra o Cardápio e marque os cortes.']);
+ if(nc&&!grp('bov').length)T.push(['⚠️','Sem carne bovina: a parte dela foi distribuída entre os outros grupos.']);
+ if(nc&&!grp('fra').length)T.push(['💡','Sem frango: asa, drumete ou linguiça de frango agradam crianças e equilibram o custo.']);
+ if(nc>7)T.push(['⚠️',`${nc} cortes é muita variedade: encarece e dificulta acertar o ponto. O ideal são 4 a 6.`]);
+ if(nc&&nc<3&&g>10)T.push(['💡','Com poucos cortes o cardápio fica repetitivo. Adicione ao menos 3.']);
+ if(['costela','cupim','costelinha'].some(i=>it(i)))T.push(['⏱️','Costela, cupim e costelinha levam de 3 a 4 horas. Comece o fogo cedo ou asse no forno antes.']);
+ if(g>=40)T.push(['🔥',`Para ${g} pessoas use 2 grelhas ou 2 assadores. Uma grelha atende bem até uns 20.`]);
+ if(e.h>=7)T.push(['⏳','Evento longo: sirva a carne em 2 ou 3 levas e reponha gelo e bebidas no meio da festa.']);
+ if(e.mode=='eco'&&g>30)T.push(['⚠️','Em grupos grandes o perfil Econômico pode faltar carne. Prefira o Intermediário.']);
+ if(e.mode=='full')T.push(['💡','O perfil Completo costuma sobrar uns 10%. Combine com os convidados quem leva a sobra.']);
+ if(K>0)T.push(['🧒','Crianças: pão de alho, linguiça de frango e suco agradam. Separe carne bem passada.']);
+ if(e.veg>0&&!it('queijo'))T.push(['⚠️',`Você tem ${e.veg} vegetariano(s) e não marcou queijo coalho. Adicione em Cardápio.`]);
+ if(!it('gelo'))T.push(['⚠️','Sem gelo na lista. Bebida gelada faz diferença.']);
+ else T.push(['🧊','Em dias quentes conte 1 kg de gelo por pessoa. Use um cooler para bebidas e outro para carnes.']);
+ if(e.beer)T.push(['🍺','Bebida alcoólica: mantenha água e opções sem álcool, e quem dirige não bebe.']);
+ if(e.budget&&t>e.budget){const p=it('picanha');T.push(['⚠️',`Total ${fm(t)} passa do orçamento em ${fm(t-e.budget)}.`]);if(p)T.push(['💡',`Trocar picanha por maminha ou fraldinha economiza cerca de ${fm(p.qty*(p.price-46))}.`])}
+ if(!e.offers.length)T.push(['💰','Sem ofertas registradas: os valores são estimativas. Registre preços na aba Preços para comparar mercados.']);
+ const soon=e.offers.filter(o=>o.until&&live(o)&&(new Date(o.until)-new Date(today()))<=2*864e5).length;if(soon)T.push(['⏰',`${soon} oferta(s) vencem em até 2 dias. Compre logo ou atualize os preços.`]);
+ if(!e.bairro)T.push(['📍','Informe o CEP do evento para localizar os mercados da região.']);
+ T.push(['🛒','Compre carne fresca 1 a 2 dias antes e mantenha refrigerada. Tire do freezer na véspera, na geladeira.']);
+ return T}
+const tipsCard=e=>`<div class=card><h2>Avisos e dicas</h2>${tips(e).map(t=>`<p class=tip>${t[0]} ${t[1]}</p>`).join('')}</div>`;
 
-  document.getElementById('qCounter').innerText = `Questão ${state.practiceQIndex + 1}/${state.practicePool.length}`;
-  
-  let bSubj = document.getElementById('qBadgeSubj');
-  if(q.subj === 'mat') { bSubj.innerText = 'MATEMÁTICA'; bSubj.className = 'badge badge-math'; }
-  else { bSubj.innerText = 'PORTUGUÊS'; bSubj.className = 'badge badge-port'; }
+/* views */
+V.evento=e=>`<div class=card><h2>Seu evento</h2><div class=grid>
+<label>Nome do evento<input value="${esc(e.name)}" onchange="set('name',this.value)"></label>
+<label>Tipo<select onchange="set('type',this.value)">${[['churrasco','Churrasco'],['confra','Confraternização'],['festa','Festa']].map(a=>`<option value=${a[0]} ${e.type==a[0]?'selected':''}>${a[1]}</option>`).join('')}</select></label>
+<label>Adultos<input type=number min=0 value=${e.ad} onchange="set('ad',Math.max(0,+this.value||0))"></label>
+<label>Crianças<input type=number min=0 value=${e.kids} onchange="set('kids',Math.max(0,+this.value||0))"></label>
+<label>Adultos vegetarianos<input type=number min=0 value=${e.veg} onchange="set('veg',Math.max(0,+this.value||0))"></label>
+<label>Duração<select onchange="set('h',+this.value)">${[2,3,4,5,6,7,8,10,12].map(h=>`<option value=${h} ${e.h==h?'selected':''}>${h} horas</option>`).join('')}</select></label>
+<label>Orçamento máximo<select onchange="set('budget',+this.value)">${[[0,'Sem limite'],[300],[500],[800],[1200],[2000],[3000],[5000]].map(a=>`<option value=${a[0]} ${e.budget==a[0]?'selected':''}>${a[1]||'R$ '+a[0]}</option>`).join('')}</select></label></div>
+<p class=m>Total: <b>${e.ad+e.kids} convidados</b>. Mude os números quando quiser: tudo é recalculado.</p>
+<label>Perfil de consumo</label><div class=seg>${[['eco','Econômico','450 g de carne por adulto'],['med','Intermediário','600 g de carne por adulto'],['full','Completo','800 g de carne e porções maiores']].map(m=>`<button class="btn ${e.mode==m[0]?'':'l'}" onclick="set('mode','${m[0]}')">${m[1]}<br><small>${m[2]}</small></button>`).join('')}</div>
+<label class=chk><input type=checkbox ${e.nopork?'checked':''} onchange="set('nopork',this.checked)">Sem carne suína</label>
+<label class=chk><input type=checkbox ${e.beer?'checked':''} onchange="set('beer',this.checked)">Incluir cerveja (somente adultos)</label></div>
+<div class=card><h2>📍 Local do evento</h2>${addrBox('e',e.cep?`📍 ${esc(e.rua)}, ${esc(e.bairro)}, ${esc(e.city)}/${esc(e.uf)} (CEP ${esc(e.cep)})`:'Digite o CEP e o endereço entra sozinho.')}</div>
+<button class="btn big" onclick="tab('cardapio')">Escolher cortes e acompanhamentos</button>
+<p class=m style="text-align:center"><a href="#" onclick="regen();return false">Restaurar cardápio padrão</a></p>`;
 
-  let bDiff = document.getElementById('qBadgeDiff');
-  bDiff.innerText = q.diff.toUpperCase();
-  bDiff.className = 'badge ' + (q.diff==='facil'?'badge-easy':q.diff==='medio'?'badge-med':'badge-hard');
+V.cardapio=e=>{const q=nm(S.q||''),on=id=>e.sel.includes(id),gk=g=>{const x=e.items.filter(i=>i.g==g).reduce((s,i)=>s+i.qty,0);return x?` · ${x.toFixed(1)} kg`:''};
+ const sec=(title,ids,note)=>{const vis=ids.some(id=>nm(CATALOG[id].name).includes(q));return `<div class="card sec" style="${vis?'':'display:none'}"><h2>${title}</h2>${note?`<p class=m>${note}</p>`:''}<div class=chips>${ids.map(id=>{const c=CATALOG[id],i=e.items.find(x=>x.id==id);return `<button class="chip ${on(id)?'on':''}" data-n="${esc(c.name)}" style="${nm(c.name).includes(q)?'':'display:none'}" onclick="tog('${id}')">${c.ic} ${c.name}<small>${on(id)&&i?'✓ '+fq(i.qty,c.unit):c.price?fm(c.price)+'/'+c.unit:'ingredientes na lista'}</small></button>`}).join('')}</div></div>`};
+ return `<div class=card><h2>Monte o cardápio</h2><p class=m>Toque para marcar. Os quilos são divididos entre os cortes marcados de cada grupo.</p><input type=search placeholder="🔎 Buscar: maminha, tulipa, farofa, gelo..." value="${esc(S.q||'')}" oninput="filt(this.value)"></div>`+
+ Object.keys(MEAT).map(g=>sec('🥩 '+MEAT[g][0]+gk(g),CUTS.filter(c=>c[1]==g).map(c=>c[0]))).join('')+
+ sec('🍚 Acompanhamentos',[...SIDES.map(s=>s[0]),'queijo'],'Pratos caseiros trazem os ingredientes para a lista de compras e para o PDF.')+sec('🥤 Bebidas',['refri','agua','suco','gelo','cerveja'])+sec('🍉 Sobremesas',['melancia','abacaxi','pudim','pave','sorvete'])+sec('🧀 Petiscos',['paofr','mandioca','provol','salame','amend'])+sec('🧾 Extras',['carvao','sal','limao','copos','pratos'])+
+ `<button class="btn big" onclick="tab('lista')">Ver lista e quantidades</button>`};
 
-  document.getElementById('qText').innerText = q.text;
-  
-  let optsList = document.getElementById('qOptions');
-  optsList.innerHTML = '';
-  q.opts.forEach((opt, i) => {
-    let letter = opt.substring(0,2);
-    let text = opt.substring(2);
-    optsList.innerHTML += `<li class="option-btn" onclick="answerPractice(${i}, this)"><span class="option-letter">${letter}</span>${text}</li>`;
-  });
+V.lista=e=>{const t=total(e);let h=tipsCard(e)+`<div class=card><div class=row><div><b>${e.ad+e.kids} convidados</b><br><span class=m>${MODES[e.mode]} · ${e.h} h</span></div><div style="text-align:right"><b style="font-size:22px">${fm(t)}</b><br><span class=m>${fm(t/(e.ad+e.kids))} por pessoa</span></div></div>${budBar(e,t)}<button class="btn l big" style="margin-top:10px" onclick="tab('cardapio')">🍖 Trocar ou adicionar produtos</button></div>`;
+ Object.keys(CAT).forEach(c=>{const its=e.items.filter(i=>i.cat==c);if(!its.length)return;
+  h+=`<div class=card><h2>${CAT[c][0]} ${CAT[c][1]}</h2>`+its.map(i=>{const b=best(e,i),ing=i.cat=='ingr',dish=SIDEBY[i.id]&&!i.price;return `<div class=it>
+<div><b>${i.ic||ICON[i.id]||'📦'} ${esc(i.name)}</b>${i.use?`<br><span class=m>para: ${esc(i.use)}</span>`:''}${i.tip?`<br><span class=m>💡 ${esc(i.tip)}</span>`:''}${ing||dish?'':`<select style="margin-top:6px;padding:7px" onchange="itSet('${i.id}','brand',this.value)"><option value="">Tipo / marca</option>${BRANDS.map(x=>`<option ${i.brand==x?'selected':''}>${x}</option>`).join('')}</select>`}</div>
+<div class=qt>${ing?`<b>${fq(i.qty,i.unit)}</b>`:`<button onclick="qstep('${i.id}',-1)">−</button><b style="min-width:70px;text-align:center">${fq(i.qty,i.unit)}</b><button onclick="qstep('${i.id}',1)">+</button>`}</div>
+<div class=pr><span>${i.man&&i.pa||i.man&&i.g?`<span class="tag p">ajustado</span> <a href="#" onclick="auto('${i.id}');return false">voltar ao automático</a>`:''}</span>${dish?'<span>custo nos ingredientes</span>':`<span>R$/${i.unit} <input type=number step=any value=${i.price} onchange="itSet('${i.id}','price',+this.value||0)"></span><b>${fm(b.p*i.qty)}</b>`}${ing?'':`<button class="btn s l" onclick="del('${i.id}')">Excluir</button>`}</div></div>`}).join('')+'</div>'});
+ return h};
 
-  document.getElementById('qFeedback').style.display = 'none';
-  document.getElementById('btnNext').style.display = 'none';
-}
+V.precos=e=>{const ss=stores(e),single=sum(rows(e,'single')),eco=sum(rows(e,'eco')),r=rows(e),q=encodeURIComponent('supermercados e açougues '+e.bairro+' '+e.city);
+ let h=`<div class=card><h2>Pesquisa de preços</h2><p class=m>O app não lê sites de mercados sozinho. Abra a busca, anote o preço no mercado ou no encarte e registre abaixo escolhendo as opções. Sem oferta, o item usa uma <span class="tag e">ESTIMATIVA</span>.</p>
+<div class=row><a class="btn l" style="text-align:center;text-decoration:none" target=_blank href="https://www.google.com/maps/search/${q}">📍 Mercados perto de ${esc(e.bairro||'você')}</a><a class="btn l" style="text-align:center;text-decoration:none" target=_blank href="${gUrl('ofertas carne churrasco '+e.bairro+' '+e.city)}">🔎 Ofertas na região</a></div>
+<button class="btn r big" style="margin-top:10px" onclick="upd()">🔄 ATUALIZAR PREÇOS</button>
+<p class=m>Última atualização: ${e.hist.length?new Date(e.hist[e.hist.length-1].t).toLocaleString('pt-BR'):'nunca'}. Ofertas vencidas saem do cálculo e o histórico guarda cada atualização.</p></div>
+<div class=card><h2>Como comprar</h2><div class=seg><button class="btn ${e.plan=='single'?'':'l'}" onclick="set('plan','single')">Um único mercado<br>${fm(single)}</button><button class="btn ${e.plan=='eco'?'':'l'}" onclick="set('plan','eco')">Máxima economia<br>${fm(eco)}</button></div>
+<p class=m>${ss.length?`Mercados com ofertas: ${ss.map(esc).join(', ')}. Economia entre mercados: ${fm(single-eco)}.`:'Registre ofertas para comparar mercados.'}</p></div>
+<div class=card><h2>Melhor preço por produto</h2>`+r.filter(x=>x.p).map(x=>{const o=x.o;return `<div class=it><div><b>${x.it.ic||ICON[x.it.id]||'📦'} ${esc(x.it.name)}</b> ${o?'<span class="tag o">OFERTA</span>':'<span class="tag e">ESTIMATIVA</span>'}${o&&o.promo>0?' <span class="tag p">PROMO</span>':''}<br><span class=m>${o?`${esc(o.store)} - ${esc(o.addr||'')}<br>${esc(o.brand||'')} · atualizado em ${esc(o.at)}${o.until?' · até '+o.until.split('-').reverse().join('/'):''}${o.link?` · <a target=_blank href="${esc(o.link)}">ver oferta</a>`:''}`:`Sem oferta. <a target=_blank href="${gUrl(x.it.name+' '+e.city)}">buscar preço</a>`}</span></div><div style="text-align:right"><b>${fm(x.p)}/${x.it.unit}</b>${o&&o.promo>0?`<br><s class=m>${fm(o.price)}</s>`:''}</div></div>`}).join('')+'</div>';
+ h+=`<div class=card><h2>Registrar oferta encontrada</h2><div class=grid><label>Produto<select id=o_pid>${e.items.filter(i=>i.price).map(i=>`<option value=${i.id}>${esc(i.name)}</option>`).join('')}</select></label>
+<label>Mercado<select id=o_store>${CHAINS.map(c=>`<option>${c}</option>`).join('')}</select></label><label>Tipo / marca<select id=o_brand>${BRANDS.map(c=>`<option>${c}</option>`).join('')}</select></label>
+<label>Preço por unidade (R$)<input id=o_price type=number step=any></label><label>Preço promocional (R$)<input id=o_promo type=number step=any></label>
+<label>Validade<select id=o_days><option value=0>Sem validade</option><option value=1>Hoje</option><option value=3>3 dias</option><option value=7>7 dias</option></select></label></div>
+<h3 style="margin:14px 0 4px">Endereço do mercado</h3>${addrBox('o','Digite o CEP do mercado.')}
+<label>Link da oferta (opcional)<input id=o_link placeholder="https://"></label><button class="btn big" style="margin-top:10px" onclick="addOffer()">Salvar oferta</button></div>`;
+ if(e.offers.length)h+=`<div class=card><h2>Ofertas registradas</h2>`+e.offers.map((o,i)=>{const it=e.items.find(x=>x.id==o.pid);return `<div class=it><div>${esc(it?it.name:o.pid)} - ${fm(eff(o))} ${live(o)?'':'<span class="tag p">EXPIRADA</span>'}<br><span class=m>${esc(o.store)} · ${esc(o.at)}</span></div><button class="btn s l" onclick="delOffer(${i})">Remover</button></div>`}).join('')+'</div>';
+ return h};
+const _rs=V.resumo;V.resumo=e=>_rs(e)+tipsCard(e);
 
-function answerPractice(idx, btnObj) {
-  let q = state.practicePool[state.practiceQIndex];
-  let btns = document.getElementById('qOptions').querySelectorAll('.option-btn');
-  btns.forEach(b => { b.style.pointerEvents = 'none'; });
-
-  let fb = document.getElementById('qFeedback');
-  let fbT = document.getElementById('qFbTitle');
-  
-  if(idx === q.answer) {
-    btnObj.classList.add('correct');
-    fbT.innerText = 'CORRETO!';
-    fbT.className = 'feedback-title correct';
-    addXP(10);
-  } else {
-    btnObj.classList.add('wrong');
-    btns[q.answer].classList.add('correct');
-    fbT.innerText = 'INCORRETO';
-    fbT.className = 'feedback-title wrong';
-  }
-  
-  document.getElementById('qFbText').innerText = q.explain;
-  fb.style.display = 'block';
-  document.getElementById('btnNext').style.display = 'inline-block';
-}
-
-function nextQuestion() {
-  state.practiceQIndex++;
-  if(state.practiceQIndex >= state.practicePool.length) {
-    alert('Treinamento concluído! XP contabilizado.');
-    quitPractice();
-  } else {
-    loadPracticeQ();
-  }
-}
-
-function quitPractice() {
-  document.getElementById('practiceConfig').style.display = 'block';
-  document.getElementById('practiceArea').style.display = 'none';
-  showSection('dashboard', document.querySelectorAll('.nav-btn')[0]);
-}
-
-// ===================== SIMULADO =====================
-function startSim(qtd, timeMins) {
-  document.getElementById('simConfig').style.display = 'none';
-  document.getElementById('simArea').style.display = 'block';
-  document.getElementById('simResult').style.display = 'none';
-
-  let pool = [...QUESTIONS].sort(() => Math.random() - 0.5).slice(0, qtd);
-  state.simPool = pool;
-  state.simAnswers = new Array(qtd).fill(null);
-  state.simCurrentQ = 0;
-  state.simTimeRemaining = timeMins * 60;
-
-  renderSimNav();
-  loadSimQ();
-
-  clearInterval(state.simTimer);
-  state.simTimer = setInterval(() => {
-    state.simTimeRemaining--;
-    if(state.simTimeRemaining <= 0) { finishSim(); }
-    
-    let h = Math.floor(state.simTimeRemaining / 3600);
-    let m = Math.floor((state.simTimeRemaining % 3600) / 60);
-    let s = state.simTimeRemaining % 60;
-    
-    document.getElementById('simTimer').innerText = 
-      String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
-  }, 1000);
-}
-
-function renderSimNav() {
-  let nav = document.getElementById('simNavGrid');
-  nav.innerHTML = '';
-  for(let i=0; i<state.simPool.length; i++) {
-    let cls = 'sim-nav-btn';
-    if(i === state.simCurrentQ) cls += ' active';
-    else if(state.simAnswers[i] !== null) cls += ' answered';
-    
-    nav.innerHTML += `<button class="${cls}" onclick="goToSimQ(${i})">${i+1}</button>`;
-  }
-}
-
-function loadSimQ() {
-  let q = state.simPool[state.simCurrentQ];
-  document.getElementById('simCounter').innerText = `Questão ${state.simCurrentQ + 1}/${state.simPool.length}`;
-  
-  let bBadge = document.getElementById('simBadge');
-  if(q.subj === 'mat') { bBadge.innerText = 'MATEMÁTICA'; bBadge.className = 'badge badge-math'; }
-  else { bBadge.innerText = 'PORTUGUÊS'; bBadge.className = 'badge badge-port'; }
-
-  document.getElementById('simText').innerText = q.text;
-
-  let optsList = document.getElementById('simOptions');
-  optsList.innerHTML = '';
-  q.opts.forEach((opt, i) => {
-    let letter = opt.substring(0,2);
-    let text = opt.substring(2);
-    let sel = (state.simAnswers[state.simCurrentQ] === i) ? 'selected' : '';
-    optsList.innerHTML += `<li class="option-btn ${sel}" onclick="answerSim(${i})"><span class="option-letter">${letter}</span>${text}</li>`;
-  });
-}
-
-function answerSim(idx) {
-  state.simAnswers[state.simCurrentQ] = idx;
-  renderSimNav();
-  loadSimQ();
-}
-
-function goToSimQ(idx) { state.simCurrentQ = idx; renderSimNav(); loadSimQ(); }
-function nextSimQ() { if(state.simCurrentQ < state.simPool.length-1) goToSimQ(state.simCurrentQ+1); }
-function prevSimQ() { if(state.simCurrentQ > 0) goToSimQ(state.simCurrentQ-1); }
-
-function finishSim() {
-  clearInterval(state.simTimer);
-  document.getElementById('simArea').style.display = 'none';
-  document.getElementById('simResult').style.display = 'block';
-
-  let hits = 0;
-  for(let i=0; i<state.simPool.length; i++) {
-    if(state.simAnswers[i] === state.simPool[i].answer) hits++;
-  }
-  
-  let total = state.simPool.length;
-  let pct = Math.round((hits/total)*100);
-
-  document.getElementById('resScore').innerText = `${hits}/${total}`;
-  let pEl = document.getElementById('resPct');
-  pEl.innerText = pct + '%';
-  pEl.style.color = pct >= 70 ? '#86efac' : '#fca5a5';
-
-  document.getElementById('resTitle').innerText = pct >= 50 ? 'APROVADO!' : 'REPROVADO';
-  document.getElementById('resTitle').style.color = pct >= 50 ? '#86efac' : '#fca5a5';
-
-  addXP(hits * 20);
-
-  let dateStr = new Date().toLocaleDateString('pt-BR');
-  state.simHistory.push({
-    date: dateStr,
-    type: total===25 ? 'Rápido' : 'Completo',
-    correct: hits,
-    total: total,
-    pct: pct,
-    passed: pct >= 50
-  });
-
-  updateDashboard();
-  updateProgressPage();
-}
-
-// ===================== PROGRESSO =====================
-function updateProgressPage() {
-  const matTopics = TOPICS.mat.length;
-  const portTopics = TOPICS.port.length;
-  
-  const matDone = state.topicsDone.filter(t => t.startsWith('mat_')).length;
-  const portDone = state.topicsDone.filter(t => t.startsWith('port_')).length;
-
-  const pMat = Math.round((matDone / matTopics)*100) || 0;
-  const pPort = Math.round((portDone / portTopics)*100) || 0;
-
-  document.getElementById('prMatTxt').innerText = pMat + '%';
-  document.getElementById('prMatBar').style.width = pMat + '%';
-  
-  document.getElementById('prPortTxt').innerText = pPort + '%';
-  document.getElementById('prPortBar').style.width = pPort + '%';
-
-  const tbody = document.getElementById('historyTableBody');
-  if(state.simHistory.length === 0) return;
-
-  tbody.innerHTML = state.simHistory.map(h => `
-    <tr>
-      <td>${h.date}</td>
-      <td>${h.type}</td>
-      <td>${h.correct}/${h.total}</td>
-      <td style="color:${h.pct>=50?'#86efac':'#fca5a5'}">${h.pct}%</td>
-      <td><span class="badge ${h.passed?'badge-easy':'badge-hard'}">${h.passed?'APROVADO':'REPROVADO'}</span></td>
-    </tr>`).join('');
-}
-
-// ===================== LOGIN =====================
-const SENHA = 'fuzileiro2025';
-
-function checkLogin() {
-  const val = document.getElementById('pwInput').value;
-  const err = document.getElementById('loginError');
-  if(val === SENHA) {
-    const screen = document.getElementById('loginScreen');
-    screen.style.transition = 'opacity 0.4s ease';
-    screen.style.opacity = '0';
-    setTimeout(() => {
-      screen.style.display = 'none';
-      document.getElementById('appContent').style.display = 'block';
-      init();
-    }, 400);
-  } else {
-    err.style.display = 'block';
-    document.getElementById('pwInput').value = '';
-    document.getElementById('pwInput').focus();
-    setTimeout(() => err.style.display = 'none', 3000);
-  }
-}
-
-function togglePw() {
-  const input = document.getElementById('pwInput');
-  input.type = input.type === 'password' ? 'text' : 'password';
-}
-
-</script>
-
-<!-- INÍCIO DO SISTEMA DE SALVAMENTO AUTOMÁTICO (AUTO-SAVE) -->
-<script>
-  // 1. Puxar os dados salvos no celular assim que o aplicativo abrir
-  setTimeout(() => {
-      const progressoSalvo = localStorage.getItem('fuzileiro_naval_save');
-      if (progressoSalvo) {
-          // Mescla as variáveis salvas no state principal
-          state = Object.assign(state, JSON.parse(progressoSalvo));
-          
-          // Atualiza as telas e progresso com os dados carregados
-          if (typeof updateProgressPage === 'function') updateProgressPage();
-          if (typeof updateDashboard === 'function') updateDashboard();
-          if (typeof renderTopicList === 'function') renderTopicList();
-          
-          // Atualizar barra de XP na inicialização baseada no valor recarregado
-          document.getElementById('xpDisplay').innerText = state.xp;
-          let pct = Math.min((state.xp / 5000)*100, 100);
-          document.getElementById('xpBar').style.width = pct + '%';
-      }
-  }, 500); // Aguarda meio segundo para garantir que as estruturas HTML já carregaram
-
-  // 2. Salvar automaticamente toda vez que ele fechar, sair ou recarregar a página
-  window.addEventListener('beforeunload', function() {
-      localStorage.setItem('fuzileiro_naval_save', JSON.stringify(state));
-  });
-
-  // 3. Auto-Save de Segurança: Salva o progresso a cada 2 segundos em segundo plano
-  setInterval(function() {
-      if (typeof state !== 'undefined') {
-          localStorage.setItem('fuzileiro_naval_save', JSON.stringify(state));
-      }
-  }, 2000);
-</script>
-<!-- FIM DO SISTEMA DE SALVAMENTO AUTOMÁTICO -->
-
-</body>
-</html>
+window.PRICE_PROVIDER=async e=>{if(!S.api)return null;const r=await fetch(S.api,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({bairro:e.bairro,cidade:e.city,itens:e.items.filter(i=>i.price).map(i=>({id:i.id,nome:i.name,unidade:i.unit}))})});const a=await r.json();return a.map(o=>Object.assign({at:now(),addr:'',bairro:e.bairro},o))};
+R();
+</script></body></html>
